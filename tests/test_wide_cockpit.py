@@ -1,0 +1,55 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+HTML=(ROOT/"web"/"index.html").read_text(encoding="utf-8")
+CSS=(ROOT/"web"/"braid-layout.css").read_text(encoding="utf-8")
+SKIN=(ROOT/"web"/"grok-archive-skin.css").read_text(encoding="utf-8")
+COCK=(ROOT/"web"/"cockpit-features.js").read_text(encoding="utf-8")
+SRV=(ROOT/"server.py").read_text(encoding="utf-8")
+
+def test_session_bar_has_model_effort_ctx():
+    assert 'id="sessionBar"' in HTML
+    assert 'id="lbModel"' in HTML
+    assert 'id="lbEffort"' in HTML
+    assert 'id="ctxMeter"' in HTML
+    assert HTML.count('id="ctxMeter"')==1
+    assert HTML.count('id="lbEffort"')==1
+    bar=HTML[HTML.find('id="sessionBar"'):HTML.find('class="composer"')]
+    assert 'id="lbModel"' in bar and 'id="lbEffort"' in bar and 'id="ctxMeter"' in bar
+
+def test_subscription_model_picker():
+    assert 'id="modelSheet"' in HTML
+    assert "function openModelSheet" in HTML
+    assert "async function loadModelCatalog" in HTML
+    assert 'fetch("/api/models"' in HTML
+    assert "def read_models_catalog" in SRV
+    assert 'app.router.add_get("/api/models",models_list)' in SRV
+    assert 'app.router.add_post("/api/models",models_set)' in SRV
+    assert "models_cache.json" in SRV
+    assert "openModelSheet()" in HTML
+    assert "openModelMenu" not in HTML
+
+def test_new_chat_picks_cwd():
+    assert 'id="newSessSheet"' in HTML
+    assert 'id="newSessCwd"' in HTML
+    assert "function openNewSessSheet" in HTML
+    assert 'document.getElementById("newSess").onclick=()=>openNewSessSheet()' in HTML
+    assert "GET /api/fs/browse" in (ROOT/"architecture_map.md").read_text(encoding="utf-8") or "fs_browse" in SRV
+    assert "async def fs_browse" in SRV
+    assert 'app.router.add_get("/api/fs/browse",fs_browse)' in SRV
+
+def test_slash_menu_not_footer_clipped():
+    css=HTML[HTML.find(".slash-menu{"):HTML.find(".slash-menu.on")]
+    assert "max-height:min(50vh,420px)" in css
+    assert "white-space:normal" in HTML[HTML.find(".slash-item span"):HTML.find(".session-bar")]
+    assert "anchor:box" in COCK
+    assert "slash-menu" in HTML[HTML.find("function placeFixedMenu"):HTML.find("function protectMath")]
+
+def test_ultrawide_chat_and_agents():
+    assert "--archive-content-max: min(100%, 1680px)" in SKIN
+    assert "clamp(380px,28vw,640px)" in HTML.replace(" ","")
+    assert "max-width:min(100%,1480px)" in CSS.replace("\n","")
+    assert "max-width:min(88%,1100px)" in CSS.replace("\n","")
+
+def test_native_grok_serve():
+    assert "def find_grok_serve():" in SRV
+    assert "grok=find_grok_serve()" in SRV

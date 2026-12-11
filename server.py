@@ -79,6 +79,20 @@ def find_grok():
  for p in (Path.home()/".grok"/"bin"/"grok.exe",Path.home()/".grok"/"bin"/"grok",shutil.which("grok") or ""):
   if p and Path(p).is_file():return str(Path(p))
  return None
+def find_grok_serve():
+ """`grok agent serve` exists only on the native CLI. The unified agent-host build exits immediately."""
+ grok=find_grok()
+ native=Path.home()/".grok"/"bin"/"grok-native"
+ native_ok=native.exists() and native.is_file()
+ if not native_ok:return grok
+ if not grok:return str(native)
+ try:
+  r=subprocess.run([grok,"--version"],capture_output=True,text=True,timeout=8)
+  blob=((r.stdout or "")+(r.stderr or "")).lower()
+ except Exception:
+  blob="[unified]"
+ if "[unified]" in blob:return str(native)
+ return grok
 AGENT_PROC={"proc":None}
 def _agent_pidfile(port=None):
  return plugin_data_dir()/("agent-%d.pid"%int(port) if port else "agent.pid")
@@ -150,7 +164,7 @@ def use_leader_mode():
 def write_run_agent_cmd(secret:str,agent_port:int,cwd:str,use_leader=None):
  if os.name!="nt":return None
  log_dir=ROOT/"logs";log_dir.mkdir(parents=True,exist_ok=True)
- grok=find_grok()
+ grok=find_grok_serve()
  if not grok:return None
  agent_log=log_dir/"agent.log"
  cmd_path=log_dir/"run-agent.cmd"
@@ -185,7 +199,7 @@ def start_agent_process(secret:str,agent_port:int,cwd:str,force=False):
  if force:
   k=stop_agent_process(agent_port)
   if k:print("[boot] stopped old agent %s"%k,flush=True)
- grok=find_grok()
+ grok=find_grok_serve()
  if not grok:raise RuntimeError("grok binary not found under ~/.grok/bin or PATH")
  write_run_agent_cmd(secret,agent_port,cwd,use_leader=False)
  log_dir=ROOT/"logs";log_dir.mkdir(parents=True,exist_ok=True)
@@ -1617,7 +1631,7 @@ class AgentHub:
   if isinstance(obj,dict) and obj.get("error"):
    e=obj.get("error");raise RuntimeError(str(e.get("message") if isinstance(e,dict) else e)[:240])
   return obj
- async def set_model_effort(self,session_id:str,model_id:str,effort:str):
+ async def set_model_effort(self,session_id:str,model_id:str,effort:str,context_window=None):
   sid=str(session_id or "").strip()
   mid=str(model_id or "").strip() or "grok-4.5"
   eff=str(effort or "").strip().lower()
@@ -1625,7 +1639,11 @@ class AgentHub:
   if eff not in ("none","minimal","low","medium","high","xhigh","max"):
    raise ValueError("effort must be low|medium|high|xhigh (or none/minimal/max)")
   if eff=="max":eff="xhigh"
-  return await self.call_rpc("session/set_model",{"sessionId":sid,"modelId":mid,"_meta":{"reasoningEffort":eff}},timeout=30.0)
+  meta={"reasoningEffort":eff}
+  if context_window not in (None,""):
+   try:meta["contextWindow"]=int(str(context_window).replace("k","000").replace("K","000"))
+   except Exception:pass
+  return await self.call_rpc("session/set_model",{"sessionId":sid,"modelId":mid,"_meta":meta},timeout=30.0)
  async def ensure(self,retries=3,delay=0.2):
   for i in range(max(1,retries)):
    if self._agent_ok():return True
@@ -2836,6 +2854,21 @@ async def main_async(a):
    try:parent=str(p.parent.relative_to(root)).replace("\\","/") if p.parent!=root else "."
    except Exception:parent="."
   return web.json_response({"path":str(p),"rel":"." if p==root else str(p.relative_to(root)).replace("\\","/"),"parent":parent,"dirs":dirs,"files":files,"root":str(root)})
+ async def fs_browse(request):
+  raw=str(request.rel_url.query.get("path") or "").strip() or str(Path.home())
+  p=Path(raw).expanduser()
+  try:p=p.resolve()
+  except Exception:raise web.HTTPBadRequest(text="bad path")
+  if not p.exists() or not p.is_dir():raise web.HTTPBadRequest(text="not a directory")
+  dirs=[]
+  try:entries=sorted((e for e in p.iterdir() if not e.name.startswith(".")),key=lambda x:x.name.lower())
+  except PermissionError:raise web.HTTPForbidden(text="permission denied")
+  for e in entries:
+   try:
+    if e.is_dir():dirs.append({"name":e.name,"path":str(e)})
+   except OSError:continue
+  parent=str(p.parent) if p.parent!=p else None
+  return web.json_response({"ok":True,"path":str(p),"parent":parent,"dirs":dirs,"home":str(Path.home())},headers={"Cache-Control":"no-store"})
  async def fs_read(request):
   rel=request.rel_url.query.get("path") or ""
   if not rel:raise web.HTTPBadRequest(text="path required")
@@ -3453,6 +3486,7 @@ async def main_async(a):
  app.router.add_get("/api/fs/root",fs_root)
  app.router.add_post("/api/fs/root",fs_set_root)
  app.router.add_get("/api/fs/list",fs_list)
+ app.router.add_get("/api/fs/browse",fs_browse)
  app.router.add_get("/api/fs/read",fs_read)
  app.router.add_post("/api/fs/write",fs_write)
  app.router.add_post("/api/fs/mkdir",fs_mkdir)
@@ -3517,16 +3551,84 @@ async def main_async(a):
   sid=str((body or {}).get("sessionId") or request.rel_url.query.get("sessionId") or "").strip()
   removed=loops.stop(job_id=jid or None,session_id=sid or None)
   return web.json_response({"ok":True,"removed":removed,"count":len(removed)})
+ MODELS_CACHE=Path.home()/".grok"/"models_cache.json"
+ def read_models_catalog():
+  out={"ok":True,"default":"","models":[],"source":"cache","fetched_at":None}
+  if not MODELS_CACHE.is_file():
+   out["ok"]=False;out["error"]="models_cache.json missing";return out
+  try:d=json.loads(MODELS_CACHE.read_text(encoding="utf-8"))
+  except Exception as e:
+   out["ok"]=False;out["error"]=str(e)[:200];return out
+  out["fetched_at"]=d.get("renewed_at") or d.get("fetched_at")
+  models=[]
+  raw=d.get("models") if isinstance(d.get("models"),dict) else {}
+  for k,v in raw.items():
+   info=v.get("info") if isinstance(v,dict) else None
+   if not isinstance(info,dict) or info.get("hidden"):continue
+   efforts=[]
+   for e in info.get("reasoning_efforts") or []:
+    if not isinstance(e,dict):continue
+    val=str(e.get("value") or e.get("id") or "").strip()
+    if not val:continue
+    efforts.append({"id":str(e.get("id") or val),"value":val,"label":str(e.get("label") or val),"description":str(e.get("description") or ""),"default":bool(e.get("default"))})
+   windows=[]
+   for w in info.get("context_windows") or []:
+    try:windows.append(int(w))
+    except Exception:pass
+   cw=info.get("context_window")
+   try:cw=int(cw) if cw is not None else (windows[0] if windows else None)
+   except Exception:cw=None
+   models.append({"id":str(info.get("id") or info.get("model") or k),"name":str(info.get("name") or k),"description":str(info.get("description") or ""),"context_window":cw,"context_windows":windows,"supports_reasoning_effort":bool(info.get("supports_reasoning_effort")),"reasoning_effort":str(info.get("reasoning_effort") or ""),"reasoning_efforts":efforts})
+  out["models"]=models
+  out["default"]=next((m["id"] for m in models if m["id"]=="grok-4.7"), models[0]["id"] if models else "")
+  return out
+ def refresh_models_cache():
+  grok=find_grok_serve()
+  if not grok:return {"ok":False,"error":"grok binary not found"}
+  r=subprocess.run([grok,"models"],capture_output=True,text=True,timeout=40)
+  cat=read_models_catalog()
+  cat["refresh_ok"]=r.returncode==0
+  if r.returncode!=0:cat["refresh_error"]=(r.stderr or r.stdout or "grok models failed")[:240]
+  return cat
+ async def models_list(request):
+  refresh=str(request.rel_url.query.get("refresh") or "").strip().lower() in ("1","true","yes")
+  if refresh:
+   cat=await asyncio.get_event_loop().run_in_executor(None,refresh_models_cache)
+  else:
+   cat=read_models_catalog()
+  return web.json_response(cat,headers={"Cache-Control":"no-store"})
+ async def models_set(request):
+  try:body=await request.json()
+  except Exception:raise web.HTTPBadRequest(text="json required")
+  sid=str(body.get("sessionId") or "").strip()
+  model=str(body.get("modelId") or body.get("model") or "").strip()
+  effort=str(body.get("effort") or body.get("reasoningEffort") or "").strip().lower()
+  window=body.get("contextWindow") or body.get("context_window")
+  if not sid or not model:raise web.HTTPBadRequest(text="sessionId and modelId required")
+  sid=_sid_or_400(sid)
+  if not effort:
+   cat=read_models_catalog()
+   hit=next((m for m in cat.get("models") or [] if m.get("id")==model),None)
+   if hit:
+    effort=next((e.get("value") for e in (hit.get("reasoning_efforts") or []) if e.get("default")), None) or hit.get("reasoning_effort") or "high"
+   else:effort="high"
+  try:res=await hub.set_model_effort(sid,model,effort,window)
+  except Exception as e:
+   return web.json_response({"ok":False,"error":str(e)},status=500)
+  if res and res.get("error"):
+   return web.json_response({"ok":False,"error":res.get("error"),"raw":res},status=400)
+  return web.json_response({"ok":True,"modelId":model,"effort":effort,"contextWindow":window,"result":res.get("result") if res else None})
  async def effort_set(request):
   try:body=await request.json()
   except Exception:raise web.HTTPBadRequest(text="json required")
   sid=str(body.get("sessionId") or "").strip()
   effort=str(body.get("effort") or body.get("reasoningEffort") or "").strip().lower()
   model=str(body.get("modelId") or body.get("model") or "grok-4.5").strip()
+  window=body.get("contextWindow") or body.get("context_window")
   if not sid or not effort:raise web.HTTPBadRequest(text="sessionId and effort required")
   sid=_sid_or_400(sid)
   try:
-   res=await hub.set_model_effort(sid,model,effort)
+   res=await hub.set_model_effort(sid,model,effort,window)
   except Exception as e:
    return web.json_response({"ok":False,"error":str(e)},status=500)
   if res and res.get("error"):
@@ -3726,6 +3828,8 @@ async def main_async(a):
  app.router.add_delete("/api/loops",loops_stop)
  app.router.add_post("/api/loops/stop",loops_stop)
  app.router.add_post("/api/effort",effort_set)
+ app.router.add_get("/api/models",models_list)
+ app.router.add_post("/api/models",models_set)
  app.router.add_get("/api/actor/list",actor_list)
  app.router.add_get("/api/actor/show",actor_show)
  app.router.add_post("/api/actor/set",actor_set)

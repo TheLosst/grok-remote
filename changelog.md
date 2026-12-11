@@ -1,3 +1,10 @@
+## unreleased · wide cockpit (fork)
+- Session bar above the composer always shows **model**, **effort**, and **context** (tokens + %). Tap model or effort to open a picker of subscription models (`~/.grok/models_cache.json` / `GET /api/models`), with that model's effort levels and context windows. Apply sends `session/set_model`.
+- New chat asks for a working directory (recent paths + folder browse via `GET /api/fs/browse`).
+- Slash menu is parked on `document.body` above the composer (no longer clipped to one line by the footer `backdrop-filter`), wraps descriptions, taller list.
+- Chat column and agent rail use the ultrawide: feed up to 1680px, agent panel `clamp(380px, 28vw, 640px)`, thoughts wrap.
+- Hub prefers `~/.grok/bin/grok-native` when `grok --version` reports the unified agent-host build.
+
 ## 2026-10-06 v1.11.0 phones connect, Amni-Scient look, Linux first-class, companion brains
 ### Phone access
 - Connect phone is a first-class sheet (rail icon, top-bar pill, first deck row, setup card): big QR, Copy/Share, Same Wi-Fi / Away tabs (public, Tailscale, Meshnet), live device count.

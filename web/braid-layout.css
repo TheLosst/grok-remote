@@ -298,12 +298,12 @@ letter-spacing:.13em!important;color:var(--mut)!important;padding:0 2px 3px;text
 html[data-layout="braid"] .row.msg > .nm-row .nm{display:none}
 html[data-layout="braid"] .horizon-sub{display:none}
 html[data-layout="braid"] .bub{
-max-width:min(100%,860px)!important;width:fit-content;border-radius:var(--r-lg) var(--r-lg) var(--r-lg) var(--r-xs)!important;
+max-width:min(100%,1480px)!important;width:fit-content;border-radius:var(--r-lg) var(--r-lg) var(--r-lg) var(--r-xs)!important;
 border:1px solid var(--braid-border)!important;background:var(--panel)!important;box-shadow:none!important;
 padding:11px 15px!important;font-size:var(--fs-body)!important;line-height:1.6!important
 }
-html[data-layout="braid"] .row.msg .bub{max-width:min(100%,860px)!important}
-html[data-layout="braid"] .row.me .bub{max-width:min(85%,620px)!important;border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg)!important;
+html[data-layout="braid"] .row.msg .bub{max-width:min(100%,1480px)!important}
+html[data-layout="braid"] .row.me .bub{max-width:min(88%,1100px)!important;border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg)!important;
 background:var(--me-bg)!important;border-color:var(--me-line)!important}
 html[data-layout="braid"] .rx{display:none!important}
 html[data-layout="braid"] #rxPop{border-radius:var(--r-lg)!important;border:1px solid var(--braid-border)!important}
@@ -581,7 +581,8 @@ width:100%!important;min-width:0!important;box-sizing:border-box!important;
 display:flex!important;flex-direction:column!important;height:100%!important
 }
 html[data-layout="braid"] body.desktop .bub,
-html[data-layout="braid"] body.electron .bub{max-width:min(100%,920px)!important}
+html[data-layout="braid"] body.electron .bub{max-width:min(100%,1480px)!important}
+html[data-layout="braid"] .session-bar{padding:0 0 8px}
 html[data-layout="braid"] body.desktop .row.msg .bub,
 html[data-layout="braid"] body.electron .row.msg .bub{max-width:min(100%,1000px)!important}
 html[data-layout="braid"] body.desktop footer .composer,

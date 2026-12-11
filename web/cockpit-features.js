@@ -505,7 +505,7 @@ function paintCtxMeter(){
  el.style.setProperty("--ctx",pct+"%");
  const src=S.ctx.source==="signals"?"session":(S.ctx.source==="stream"?"live":"est");
  el.title=fmtTok(used)+" / "+fmtTok(win)+" tokens ("+pct+"%) · "+src+(S.ctx.model?" · "+S.ctx.model:"");
- el.innerHTML="<i></i><span>ctx "+pct+"%</span>";
+ el.innerHTML="<i></i><span>"+fmtTok(used)+" / "+fmtTok(win)+" · "+pct+"%</span>";
  el.classList.toggle("hot",pct>=80);el.classList.toggle("warn",pct>=55&&pct<80);
 }
 function syncTodosFromPlan(steps){
@@ -592,7 +592,7 @@ function bindSlashComplete(){
  const n=(c.name||"").replace(/^(\[file\]\s*|file\s*)/, "");
  if(seen.has(n))return false;seen.add(n);
  return !q||n.toLowerCase().includes(q)||String(c.description||"").toLowerCase().includes(q);
- }).slice(0,12);
+ }).slice(0,24);
  if(!hits.length){hide();return}
  menu.innerHTML="";
  hits.forEach(c=>{
@@ -604,7 +604,8 @@ function bindSlashComplete(){
  menu.appendChild(d);
  });
  menu.setAttribute("role","listbox");
- O()?O().open(menu,{focus:false,keep:[box],onClose:()=>{menu.classList.remove("on");menu.innerHTML=""}}):menu.classList.add("on");
+ if(O())O().open(menu,{anchor:box,focus:false,keep:[box],onClose:()=>{menu.classList.remove("on");menu.innerHTML=""}});
+ else{if(menu.parentElement!==document.body)document.body.appendChild(menu);menu.classList.add("on");if(typeof placeFixedMenu==="function")placeFixedMenu(menu,box)}
  });
  box.addEventListener("keydown",e=>{
  if(!menu.classList.contains("on"))return;

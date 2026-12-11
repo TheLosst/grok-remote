@@ -154,7 +154,7 @@ def test_archive_skin_supports_braid_and_legacy():
     assert html.find("</style>") < html.find(link) < html.find("katex.min.css")
     assert 'html[data-layout="braid"][data-variant="grok"]' in skin
     assert 'html[data-layout="legacy"][data-variant="grok"]' in skin
-    assert '--archive-content-max: 720px' in skin
+    assert '--archive-content-max: min(100%, 1680px)' in skin
     assert '--braid-sidebar: 260px' in skin
     assert 'background: transparent !important' in skin
     assert 'flex-wrap: wrap !important' in skin

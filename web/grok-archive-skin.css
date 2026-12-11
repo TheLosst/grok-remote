@@ -19,7 +19,7 @@ html[data-layout="braid"][data-variant="grok"] {
   --archive-text-secondary: var(--soft);
   --archive-muted: var(--mut);
   --archive-focus: var(--tx);
-  --archive-content-max: 720px;
+  --archive-content-max: min(100%, 1680px);
   --archive-dialog-max: 560px;
   --archive-radius-sm: 12px;
   --archive-radius-md: 18px;
@@ -302,10 +302,10 @@ html[data-layout="braid"][data-variant="grok"] main#feed > .row,
 html[data-layout="braid"][data-variant="grok"] main#feed > .tool,
 html[data-layout="braid"][data-variant="grok"] main#feed > .recap,
 html[data-layout="braid"][data-variant="grok"] main#feed > .chip {
-  width: min(100%, var(--archive-content-max)) !important;
+  width: 100% !important;
   max-width: var(--archive-content-max) !important;
-  margin-right: auto !important;
-  margin-left: auto !important;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
 }
 
 html[data-layout="braid"][data-variant="grok"] main#feed > .row {
@@ -418,9 +418,9 @@ html[data-layout="braid"][data-variant="grok"] .bub code.ic {
 }
 
 html[data-layout="braid"][data-variant="grok"] .tool {
-  width: min(100%, var(--archive-content-max));
+  width: 100%;
   max-width: var(--archive-content-max) !important;
-  margin: 0 auto 12px !important;
+  margin: 0 0 12px !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -566,9 +566,9 @@ html[data-layout="braid"][data-variant="grok"] button.cancel-turn {
 html[data-layout="braid"][data-variant="grok"] body.desktop footer#foot .composer,
 html[data-layout="braid"][data-variant="grok"] body.electron footer#foot .composer {
   width: 100% !important;
-  max-width: var(--archive-content-max) !important;
-  margin-right: auto !important;
-  margin-left: auto !important;
+  max-width: none !important;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
 }
 
 html[data-layout="braid"][data-variant="grok"][data-mode="dark"] button.send {
@@ -721,7 +721,7 @@ html[data-layout="legacy"][data-variant="grok"] {
   --archive-text-secondary: var(--soft);
   --archive-muted: var(--mut);
   --archive-focus: var(--tx);
-  --archive-content-max: 720px;
+  --archive-content-max: min(100%, 1680px);
   --archive-dialog-max: 560px;
   --archive-radius-sm: 12px;
   --archive-radius-md: 18px;
@@ -868,10 +868,10 @@ html[data-layout="legacy"][data-variant="grok"] main#feed > .row,
 html[data-layout="legacy"][data-variant="grok"] main#feed > .tool,
 html[data-layout="legacy"][data-variant="grok"] main#feed > .recap,
 html[data-layout="legacy"][data-variant="grok"] main#feed > .chip {
-  width: min(100%, var(--archive-content-max)) !important;
+  width: 100% !important;
   max-width: var(--archive-content-max) !important;
-  margin-right: auto !important;
-  margin-left: auto !important;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
 }
 
 html[data-layout="legacy"][data-variant="grok"] main#feed > .row {
@@ -1191,7 +1191,7 @@ html[data-variant="grok"][data-layout="braid"] body.electron .row.me .bub,
 html[data-variant="grok"][data-layout="braid"] .row.me.latest .bub,
 html[data-variant="grok"][data-layout="legacy"] .row.me.latest .bub {
   width: fit-content !important;
-  max-width: min(88%, 620px) !important;
+  max-width: min(88%, 1100px) !important;
   margin-left: auto !important;
   align-self: flex-end;
   padding: 10px 14px !important;

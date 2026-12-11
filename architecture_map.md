@@ -1,5 +1,10 @@
 # Grok Remote — architecture map
 
+**Updated:** 2026-12-12 · wide cockpit
+- Visible session bar: model + effort + ctx. Picker reads `GET /api/models` (Grok `models_cache.json`) and applies via `POST /api/models` → `session/set_model`.
+- `GET /api/fs/browse?path=` lists any readable directory (new-chat cwd picker). `/api/fs/list` stays workspace-rooted.
+- Slash overlay uses `Overlay.open({anchor:box})` so `placeFixedMenu` moves it onto `document.body`.
+
 **Updated:** 2026-10-06 · v1.11.0
 - `grok_remote_ctl.py` is the one control CLI (also imported by server.py for port/pid helpers). `/api/stack/install|shortcut|pin` and `/api/net.reach` call into it.
 - `web/theme-tokens.css` is the only token source; overlays go through `Overlay.open` / `uiDialog`.
