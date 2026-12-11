@@ -646,8 +646,9 @@ display:flex!important;flex-direction:column!important
 }
 }
 @media (min-width:1600px){
-html[data-layout="braid"] .bub{max-width:min(100%,1040px)!important}
-html[data-layout="braid"] .row.msg .bub{max-width:min(100%,1120px)!important}
+html[data-layout="braid"] .bub{max-width:100%!important}
+html[data-layout="braid"] .row.msg .bub{max-width:100%!important}
+html[data-layout="braid"] .row.me .bub{max-width:min(72%,100%)!important;margin-left:auto!important}
 }
 html[data-layout="braid"][data-variant="win95"] header,
 html[data-layout="braid"][data-variant="amiga"] header,

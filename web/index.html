@@ -51,7 +51,7 @@
   }
 })();</script>
 <link rel="stylesheet" href="/static/theme-tokens.css?v=2026-10-06-scient"/>
-<link rel="stylesheet" href="/static/braid-layout.css?v=1.8.32"/>
+<link rel="stylesheet" href="/static/braid-layout.css?v=1.8.33"/>
 <style>
 :root{
   --comp-h:48px;
@@ -895,7 +895,7 @@ html[data-variant="grok"][data-mode="light"] button.send{color:#fff}
   body.desktop #chatStage main#feed,body.electron #chatStage main#feed{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden}
   body.desktop footer,body.electron footer{grid-area:foot;min-height:0}
   body.desktop #setup.panel.on,body.electron #setup.panel.on{grid-column:1/-1;grid-row:1/-1;max-width:min(720px,90vw);margin:0 auto;width:100%;overflow:auto}
-  body.desktop .bub,body.electron .bub{max-width:min(85%,820px)}
+  body.desktop .bub,body.electron .bub{max-width:100%}
   body.desktop #btnSess,body.electron #btnSess{display:none!important}
   body.desktop #btnBack,body.electron #btnBack{display:none!important}
   body.desktop .sess,body.electron .sess{flex:1;min-height:0}
@@ -907,11 +907,13 @@ html[data-variant="grok"][data-mode="light"] button.send{color:#fff}
 @media (min-width:1200px){
   body.desktop #app,body.electron #app{grid-template-columns:minmax(300px,min(30vw,400px)) minmax(0,1fr)}
   body.desktop.sidebar-collapsed #app,body.electron.sidebar-collapsed #app{grid-template-columns:0 minmax(0,1fr)}
-  body.desktop .bub,body.electron .bub{max-width:min(80%,900px)}
+  body.desktop .bub,body.electron .bub{max-width:100%}
   body.desktop #chatStage main#feed,body.electron #chatStage main#feed{padding:20px 28px}
-  /* Wide window: keep a readable measure and CENTER it - left-anchored rows leave a dead
-     right third that reads as broken layout in the exe. */
-  body.desktop #chatStage main#feed>*,body.electron #chatStage main#feed>*{max-width:1040px;margin-left:auto;margin-right:auto}
+  body.desktop #chatStage main#feed>*,body.electron #chatStage main#feed>*{max-width:100%;margin-left:0;margin-right:0;box-sizing:border-box}
+  body.desktop #chatStage main#feed>.row,body.electron #chatStage main#feed>.row,
+  body.desktop #chatStage main#feed>.tool,body.electron #chatStage main#feed>.tool{width:100%}
+  body.desktop #chatStage main#feed>.chip,body.electron #chatStage main#feed>.chip{width:fit-content;align-self:flex-start;text-align:left}
+  body.desktop .row.me .bub,body.electron .row.me .bub{max-width:min(72%,100%);margin-left:auto}
 }
 body.electron header{-webkit-app-region:drag}
 body.electron .hdrbtn,body.electron button,body.electron input,body.electron textarea,body.electron .orbit-menu-wrap,body.electron .orbit-wrap,body.electron .orbit-menu,body.electron .more-wrap,body.electron .more-menu,body.electron .hdr-right{-webkit-app-region:no-drag}

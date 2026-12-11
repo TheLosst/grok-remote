@@ -53,6 +53,11 @@ def test_ultrawide_chat_and_agents():
     assert "max-width:min(100%,1480px)" not in CSS.replace("\n","")
     assert "max-width:min(88%,1100px)" not in CSS.replace("\n","")
     assert "max-width:min(72%,100%)" in CSS.replace(" ","")
+    compact=HTML.replace(" ","")
+    assert "main#feed>*{max-width:1040px;margin-left:auto" not in compact
+    assert "main#feed>*{max-width:100%;margin-left:0" in compact
+    assert "max-width:min(100%,1040px)" not in CSS.replace(" ","")
+    assert "max-width:min(100%,1120px)" not in CSS.replace(" ","")
 
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV
