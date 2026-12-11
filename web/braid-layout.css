@@ -298,12 +298,12 @@ letter-spacing:.13em!important;color:var(--mut)!important;padding:0 2px 3px;text
 html[data-layout="braid"] .row.msg > .nm-row .nm{display:none}
 html[data-layout="braid"] .horizon-sub{display:none}
 html[data-layout="braid"] .bub{
-max-width:min(100%,1480px)!important;width:fit-content;border-radius:var(--r-lg) var(--r-lg) var(--r-lg) var(--r-xs)!important;
+max-width:100%!important;width:fit-content;border-radius:var(--r-lg) var(--r-lg) var(--r-lg) var(--r-xs)!important;
 border:1px solid var(--braid-border)!important;background:var(--panel)!important;box-shadow:none!important;
 padding:11px 15px!important;font-size:var(--fs-body)!important;line-height:1.6!important
 }
-html[data-layout="braid"] .row.msg .bub{max-width:min(100%,1480px)!important}
-html[data-layout="braid"] .row.me .bub{max-width:min(88%,1100px)!important;border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg)!important;
+html[data-layout="braid"] .row.msg .bub{max-width:100%!important}
+html[data-layout="braid"] .row.me .bub{max-width:min(72%,100%)!important;border-radius:var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg)!important;
 background:var(--me-bg)!important;border-color:var(--me-line)!important}
 html[data-layout="braid"] .rx{display:none!important}
 html[data-layout="braid"] #rxPop{border-radius:var(--r-lg)!important;border:1px solid var(--braid-border)!important}
@@ -563,7 +563,7 @@ html[data-layout="braid"] .chat-mid{
 flex:1!important;min-height:0!important;min-width:0!important
 }
 html[data-layout="braid"] .agent-rail[data-open="1"]{
-width:min(300px,34vw)!important
+width:clamp(420px,30vw,760px)!important
 }
 html[data-layout="braid"] body.desktop footer,
 html[data-layout="braid"] body.electron footer,
@@ -581,10 +581,12 @@ width:100%!important;min-width:0!important;box-sizing:border-box!important;
 display:flex!important;flex-direction:column!important;height:100%!important
 }
 html[data-layout="braid"] body.desktop .bub,
-html[data-layout="braid"] body.electron .bub{max-width:min(100%,1480px)!important}
+html[data-layout="braid"] body.electron .bub{max-width:100%!important}
 html[data-layout="braid"] .session-bar{padding:0 0 8px}
 html[data-layout="braid"] body.desktop .row.msg .bub,
-html[data-layout="braid"] body.electron .row.msg .bub{max-width:min(100%,1000px)!important}
+html[data-layout="braid"] body.electron .row.msg .bub{max-width:100%!important}
+html[data-layout="braid"] body.desktop .row.me .bub,
+html[data-layout="braid"] body.electron .row.me .bub{max-width:min(72%,100%)!important;margin-left:auto!important}
 html[data-layout="braid"] body.desktop footer .composer,
 html[data-layout="braid"] body.electron footer .composer,
 html[data-layout="braid"] body.desktop #foot .composer,

@@ -1,6 +1,7 @@
 # Grok Remote — architecture map
 
 **Updated:** 2026-12-12 · wide cockpit
+- Chat stage is a full-width column beside Agents (`--archive-content-max: 100%`). User bubbles `margin-left: auto` inside that column.
 - Visible session bar: model + effort + ctx. Picker reads `GET /api/models` (Grok `models_cache.json`) and applies via `POST /api/models` → `session/set_model`.
 - `GET /api/fs/browse?path=` lists any readable directory (new-chat cwd picker). `/api/fs/list` stays workspace-rooted.
 - Slash overlay uses `Overlay.open({anchor:box})` so `placeFixedMenu` moves it onto `document.body`.

@@ -19,7 +19,7 @@ html[data-layout="braid"][data-variant="grok"] {
   --archive-text-secondary: var(--soft);
   --archive-muted: var(--mut);
   --archive-focus: var(--tx);
-  --archive-content-max: min(100%, 1680px);
+  --archive-content-max: 100%;
   --archive-dialog-max: 560px;
   --archive-radius-sm: 12px;
   --archive-radius-md: 18px;
@@ -721,7 +721,7 @@ html[data-layout="legacy"][data-variant="grok"] {
   --archive-text-secondary: var(--soft);
   --archive-muted: var(--mut);
   --archive-focus: var(--tx);
-  --archive-content-max: min(100%, 1680px);
+  --archive-content-max: 100%;
   --archive-dialog-max: 560px;
   --archive-radius-sm: 12px;
   --archive-radius-md: 18px;
@@ -1191,7 +1191,7 @@ html[data-variant="grok"][data-layout="braid"] body.electron .row.me .bub,
 html[data-variant="grok"][data-layout="braid"] .row.me.latest .bub,
 html[data-variant="grok"][data-layout="legacy"] .row.me.latest .bub {
   width: fit-content !important;
-  max-width: min(88%, 1100px) !important;
+  max-width: min(72%, 100%) !important;
   margin-left: auto !important;
   align-self: flex-end;
   padding: 10px 14px !important;

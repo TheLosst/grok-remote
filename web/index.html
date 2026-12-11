@@ -51,7 +51,7 @@
   }
 })();</script>
 <link rel="stylesheet" href="/static/theme-tokens.css?v=2026-10-06-scient"/>
-<link rel="stylesheet" href="/static/braid-layout.css?v=1.8.31"/>
+<link rel="stylesheet" href="/static/braid-layout.css?v=1.8.32"/>
 <style>
 :root{
   --comp-h:48px;
@@ -468,7 +468,7 @@ body.busy-turn .msg-mode-row,body.msg-mode-force .msg-mode-row{display:none!impo
 .agent-rail-n{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,var(--panel2));color:var(--tx);font:700 10px/1 var(--font-mono);writing-mode:horizontal-tb}
 .agent-rail-n[hidden]{display:none!important}
 .agent-rail-pan{display:none;flex:1;min-height:0;flex-direction:column;width:100%;background:var(--bg);border-left:1px solid var(--line)}
-.agent-rail[data-open="1"]{display:flex;flex-direction:column;width:clamp(380px,28vw,640px);overflow:hidden}
+.agent-rail[data-open="1"]{display:flex;flex-direction:column;width:clamp(420px,30vw,760px);overflow:hidden}
 .agent-rail[data-open="1"] .agent-rail-tab{display:none}
 .agent-rail[data-open="1"] .agent-rail-pan{display:flex}
 .agent-rail-head{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -519,6 +519,7 @@ body.clean .sess .item{background:transparent;border-bottom:1px solid color-mix(
 body.clean .row{margin:14px 0}
 body.bordered .bub,body.bordered .tool,body.bordered .sess .item,body.bordered .collapsible{border-width:1px;border-style:solid}
 .chip{text-align:center;color:var(--mut);font-size:.8em;margin:5px 0}
+.chip.hist-more{width:fit-content;max-width:100%;text-align:left;margin-left:0}
 .chip .chipn{margin-left:6px;font-family:var(--font-mono);font-size:.85em;font-weight:600;opacity:.75;
  border:1px solid color-mix(in srgb,var(--acc) 22%,var(--line));border-radius:999px;padding:1px 6px;background:var(--panel)}
 .chip span{border:1px solid color-mix(in srgb,var(--acc) 25%,var(--line));border-radius:999px;padding:3px 10px;background:var(--panel);box-shadow:0 0 12px -8px var(--acc-glow);font-family:var(--font-mono);letter-spacing:.3px}
@@ -1238,7 +1239,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 #voiceHud.xr .vh-line{font-size:18px}
 }
 </style>
-<link rel="stylesheet" href="/static/grok-archive-skin.css?v=20"/>
+<link rel="stylesheet" href="/static/grok-archive-skin.css?v=21"/>
 <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v=2026-10-06-overlay"/>
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>

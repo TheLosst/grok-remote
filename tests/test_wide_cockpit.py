@@ -45,10 +45,14 @@ def test_slash_menu_not_footer_clipped():
     assert "slash-menu" in HTML[HTML.find("function placeFixedMenu"):HTML.find("function protectMath")]
 
 def test_ultrawide_chat_and_agents():
-    assert "--archive-content-max: min(100%, 1680px)" in SKIN
-    assert "clamp(380px,28vw,640px)" in HTML.replace(" ","")
-    assert "max-width:min(100%,1480px)" in CSS.replace("\n","")
-    assert "max-width:min(88%,1100px)" in CSS.replace("\n","")
+    assert "--archive-content-max: 100%" in SKIN
+    assert "min(100%, 1680px)" not in SKIN
+    assert "clamp(420px,30vw,760px)" in HTML.replace(" ","")
+    assert "clamp(420px,30vw,760px)" in CSS.replace(" ","")
+    assert "min(300px,34vw)" not in CSS.replace(" ","")
+    assert "max-width:min(100%,1480px)" not in CSS.replace("\n","")
+    assert "max-width:min(88%,1100px)" not in CSS.replace("\n","")
+    assert "max-width:min(72%,100%)" in CSS.replace(" ","")
 
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV

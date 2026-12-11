@@ -149,12 +149,13 @@ def test_archive_skin_supports_braid_and_legacy():
     html=(ROOT/"web"/"index.html").read_text(encoding="utf-8")
     skin=(ROOT/"web"/"grok-archive-skin.css").read_text(encoding="utf-8")
     cockpit=(ROOT/"web"/"cockpit-features.js").read_text(encoding="utf-8")
-    link='<link rel="stylesheet" href="/static/grok-archive-skin.css?v=20"/>'
+    link='<link rel="stylesheet" href="/static/grok-archive-skin.css?v=21"/>'
     assert link in html
     assert html.find("</style>") < html.find(link) < html.find("katex.min.css")
     assert 'html[data-layout="braid"][data-variant="grok"]' in skin
     assert 'html[data-layout="legacy"][data-variant="grok"]' in skin
-    assert '--archive-content-max: min(100%, 1680px)' in skin
+    assert '--archive-content-max: 100%' in skin
+    assert 'min(100%, 1680px)' not in skin
     assert '--braid-sidebar: 260px' in skin
     assert 'background: transparent !important' in skin
     assert 'flex-wrap: wrap !important' in skin
@@ -243,7 +244,7 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "#chatStage:not(.on){display:none!important" in braid
     assert 'src="/static/chat-runtime.js?v=2026-10-06-overlay"' in html
     assert "braid-layout.css?v=1.8.31" in html
-    assert "grok-archive-skin.css?v=20" in html
+    assert "grok-archive-skin.css?v=21" in html
     assert "function stampMsgRow" in html
     assert "className=\"msg-at\"" in html
     assert "_x.ai/remote/loop_fire" in html
