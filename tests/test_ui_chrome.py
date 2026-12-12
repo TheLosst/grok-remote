@@ -243,7 +243,7 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "#chatStage:not(.on){display:none!important" in html
     assert "#chatStage:not(.on){display:none!important" in braid
     assert 'src="/static/chat-runtime.js?v=2026-10-06-overlay"' in html
-    assert "braid-layout.css?v=1.8.33" in html
+    assert "braid-layout.css?v=1.8.34" in html
     assert "grok-archive-skin.css?v=22" in html
     assert "function stampMsgRow" in html
     assert "className=\"msg-at\"" in html

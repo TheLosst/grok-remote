@@ -152,7 +152,7 @@
 
 **Updated:** 2026-08-23 · IDE split + queue Now
 ## Desktop grid vs IDE
-- Default Braid desktop `#app` is `side|main` / `side|foot` only. Opening `#idePanel` without an `ide` area created implicit tracks (composer on top, feed gone). `body.ide-open` now adds a third row `ide ide`. Tauri URL no longer includes `?ide=1`.
+- Default Braid desktop `#app` is `side|main`. The composer lives inside `#chatStage` (`feed | agents` / `foot | agents`) so Agents stretch to the bottom. Opening `#idePanel` without an `ide` area created implicit tracks (composer on top, feed gone). `body.ide-open` now adds a second row `ide ide`. Tauri URL no longer includes `?ide=1`.
 - Queue: `sendQueuedNow(i)` cancel+interject. Double Enter within 450ms is interject; empty box flushes queue head.
 
 ## Desktop shell (v40)
@@ -440,7 +440,7 @@ grok-remote/
 | Grok variant | Full greyscale chrome (black/zinc); syntax tokens stay colored in code panes |
 | Motion | Row enter (`row-in`), hover lift ≤2px, focus rings, pill chrome, thin scrollbars |
 | Ambient | Soft accent radial + faint grid mask (disabled on retro themes) |
-| `#chatStage` | Chat column wrapper; `#horizonLoad` overlays **only this area** (above footer/composer) |
+| `#chatStage` | Chat column wrapper (feed, Agents, composer). `#horizonLoad` overlays this area. |
 | Horizon | Accretion-disk loader + rotating space puns during session open/new |
 
 Session isolation: `sessionGen`, `sessionSwitching`, `loadExpectSid`. Unscoped `session/update` only accepted during intentional load when `loadExpectSid===sid`. New chat clears `sid` first, re-clears feed after `session/new`, never sets `loadExpectSid`.

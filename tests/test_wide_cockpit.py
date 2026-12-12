@@ -59,6 +59,20 @@ def test_ultrawide_chat_and_agents():
     assert "max-width:min(100%,1040px)" not in CSS.replace(" ","")
     assert "max-width:min(100%,1120px)" not in CSS.replace(" ","")
 
+def test_composer_sits_in_chat_column():
+    stage=HTML[HTML.find('<div id="chatStage">'):HTML.find('<div id="rxPop"')]
+    assert '<footer id="foot"' in stage
+    assert stage.find('<footer id="foot"') < stage.find('id="horizonLoad"')
+    assert 'grid-template-areas:"side main"' in HTML
+    assert 'grid-template-areas:"side main" "side foot"' not in HTML
+    assert 'grid-template-areas:"top top" "feed agents"' in HTML
+    assert "display:contents" in HTML[HTML.find("body.desktop #chatStage .chat-mid"):HTML.find("body.desktop #chatStage main#feed")]
+    assert "grid-area:agents" in HTML
+    assert "grid-area:foot" in HTML
+    assert 'grid-template-areas:"side main"!important' in CSS
+    assert 'grid-template-areas:"top top" "feed agents"' in CSS
+    assert "display:contents!important" in CSS
+
 def test_grok_app_theme_default():
     assert 'DEFAULT_VARIANT="grok"' in HTML
     assert 'if(!variant||variant==="prayer")variant="grok";' in HTML

@@ -522,14 +522,14 @@ html[data-layout="braid"] body.desktop #app,
 html[data-layout="braid"] body.electron #app{
 display:grid!important;
 grid-template-columns:minmax(var(--braid-sidebar),var(--braid-sidebar)) minmax(0,1fr)!important;
-grid-template-rows:minmax(0,1fr) auto!important;
-grid-template-areas:"side main" "side foot"!important;
+grid-template-rows:minmax(0,1fr)!important;
+grid-template-areas:"side main"!important;
 overflow:hidden!important;width:100%!important;max-width:none!important
 }
 html[data-layout="braid"] body.desktop.sidebar-collapsed #app,
 html[data-layout="braid"] body.electron.sidebar-collapsed #app{
 grid-template-columns:0 minmax(0,1fr)!important;
-grid-template-areas:"main main" "foot foot"!important
+grid-template-areas:"main"!important
 }
 /* The braid picker rule below is display:flex!important at a higher specificity than the
    generic collapsed rule in index.html, so the sidebar stayed laid out when collapsed. It kept
@@ -552,6 +552,24 @@ html[data-layout="braid"] body.electron #chatStage{
 grid-area:main!important;min-width:0!important;max-width:100%!important;width:auto!important;
 overflow:hidden!important;z-index:1!important;position:relative!important
 }
+html[data-layout="braid"] body.desktop #chatStage.on,
+html[data-layout="braid"] body.electron #chatStage.on{
+display:grid!important;
+grid-template-columns:minmax(0,1fr) auto!important;
+grid-template-rows:auto minmax(0,1fr) auto auto auto!important;
+grid-template-areas:"top top" "feed agents" "board agents" "work agents" "foot agents"!important;
+flex-direction:unset!important
+}
+html[data-layout="braid"] body.desktop #chatStage .chat-top,
+html[data-layout="braid"] body.electron #chatStage .chat-top{grid-area:top!important}
+html[data-layout="braid"] body.desktop #chatStage .chat-mid,
+html[data-layout="braid"] body.electron #chatStage .chat-mid{display:contents!important;flex:unset!important}
+html[data-layout="braid"] body.desktop #agentRail,
+html[data-layout="braid"] body.electron #agentRail{grid-area:agents!important;min-height:0!important;align-self:stretch!important}
+html[data-layout="braid"] body.desktop #workBoard,
+html[data-layout="braid"] body.electron #workBoard{grid-area:board!important}
+html[data-layout="braid"] body.desktop #workLine,
+html[data-layout="braid"] body.electron #workLine{grid-area:work!important}
 html[data-layout="braid"] .work-line{
 overflow:visible!important;justify-content:flex-start!important;
 padding:0 var(--braid-chat-pad)!important
@@ -576,9 +594,10 @@ html[data-layout="braid"] body.desktop header,
 html[data-layout="braid"] body.electron header{display:none!important}
 html[data-layout="braid"] body.desktop #chatStage main#feed,
 html[data-layout="braid"] body.electron #chatStage main#feed{
+grid-area:feed!important;
 padding:16px var(--braid-chat-pad) 12px!important;max-width:none!important;margin:0!important;
-width:100%!important;min-width:0!important;box-sizing:border-box!important;
-display:flex!important;flex-direction:column!important;height:100%!important
+width:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;
+display:flex!important;flex-direction:column!important;height:auto!important;max-height:none!important
 }
 html[data-layout="braid"] body.desktop .bub,
 html[data-layout="braid"] body.electron .bub{max-width:100%!important}
@@ -599,13 +618,13 @@ display:none!important
 }
 html[data-layout="braid"] body.desktop.ide-open #app,
 html[data-layout="braid"] body.electron.ide-open #app{
-grid-template-rows:minmax(0,1fr) auto minmax(160px,32vh)!important;
-grid-template-areas:"side main" "side foot" "ide ide"!important
+grid-template-rows:minmax(0,1fr) minmax(160px,32vh)!important;
+grid-template-areas:"side main" "ide ide"!important
 }
 html[data-layout="braid"] body.desktop.ide-open.sidebar-collapsed #app,
 html[data-layout="braid"] body.electron.ide-open.sidebar-collapsed #app{
 grid-template-columns:0 minmax(0,1fr)!important;
-grid-template-areas:"main main" "foot foot" "ide ide"!important
+grid-template-areas:"main" "ide"!important
 }
 html[data-layout="braid"] body.desktop.ide-open #idePanel,
 html[data-layout="braid"] body.electron.ide-open #idePanel{
@@ -627,17 +646,17 @@ grid-template-columns:minmax(var(--braid-sidebar),var(--braid-sidebar)) minmax(0
 html[data-layout="braid"] body.desktop.sidebar-collapsed #app,
 html[data-layout="braid"] body.electron.sidebar-collapsed #app{
 grid-template-columns:0 minmax(0,1fr)!important;
-grid-template-areas:"main main" "foot foot"!important
+grid-template-areas:"main"!important
 }
 html[data-layout="braid"] body.desktop.ide-open.sidebar-collapsed #app,
 html[data-layout="braid"] body.electron.ide-open.sidebar-collapsed #app{
 grid-template-columns:0 minmax(0,1fr)!important;
-grid-template-areas:"main main" "foot foot" "ide ide"!important
+grid-template-areas:"main" "ide"!important
 }
 html[data-layout="braid"] body.desktop.ide-open #app,
 html[data-layout="braid"] body.electron.ide-open #app{
-grid-template-rows:minmax(0,1fr) auto minmax(160px,32vh)!important;
-grid-template-areas:"side main" "side foot" "ide ide"!important
+grid-template-rows:minmax(0,1fr) minmax(160px,32vh)!important;
+grid-template-areas:"side main" "ide ide"!important
 }
 html[data-layout="braid"] body.desktop #chatStage main#feed,
 html[data-layout="braid"] body.electron #chatStage main#feed{

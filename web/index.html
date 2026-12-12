@@ -58,7 +58,7 @@
   }
 })();</script>
 <link rel="stylesheet" href="/static/theme-tokens.css?v=2026-12-12-grok"/>
-<link rel="stylesheet" href="/static/braid-layout.css?v=1.8.33"/>
+<link rel="stylesheet" href="/static/braid-layout.css?v=1.8.34"/>
 <style>
 :root{
   --comp-h:48px;
@@ -894,20 +894,25 @@ html[data-variant="grok"][data-mode="light"] button.send{color:#fff}
 @media (min-width:900px){
   body.desktop,body.electron{position:fixed;inset:0;height:100%;max-height:100%;height:100dvh;max-height:100dvh}
   body.desktop.kb-open,body.electron.kb-open{height:var(--vv-h,100dvh)!important;max-height:var(--vv-h,100dvh)!important;top:var(--vv-top,0px)!important;bottom:auto!important}
-  body.desktop #app,body.electron #app{display:grid;grid-template-columns:minmax(260px,min(34vw,380px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side main" "side foot";height:100%;max-height:100%;max-width:none;overflow:hidden;transition:grid-template-columns .28s ease}
+  body.desktop #app,body.electron #app{display:grid;grid-template-columns:minmax(260px,min(34vw,380px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"side main";height:100%;max-height:100%;max-width:none;overflow:hidden;transition:grid-template-columns .28s ease}
   body.desktop header,body.electron header{display:none!important}
   body.desktop #picker.panel.on,body.electron #picker.panel.on{grid-area:side;display:flex!important;flex-direction:column;border-right:1px solid var(--line);max-width:none;background:var(--bg2);min-height:0;max-height:100%;overflow:hidden;height:100%;transition:opacity .2s,transform .28s ease}
   body.desktop #chatStage,body.electron #chatStage{grid-area:main;min-height:0;max-height:100%;overflow:hidden}
-  body.desktop #chatStage .chat-mid,body.electron #chatStage .chat-mid{min-height:0;max-height:100%}
-  body.desktop #chatStage main#feed,body.electron #chatStage main#feed{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden}
-  body.desktop footer,body.electron footer{grid-area:foot;min-height:0}
+  body.desktop #chatStage.on,body.electron #chatStage.on{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"top top" "feed agents" "board agents" "work agents" "foot agents"}
+  body.desktop #chatStage .chat-top,body.electron #chatStage .chat-top{grid-area:top;min-width:0}
+  body.desktop #chatStage .chat-mid,body.electron #chatStage .chat-mid{display:contents}
+  body.desktop #chatStage main#feed,body.electron #chatStage main#feed{grid-area:feed;min-width:0;min-height:0;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden}
+  body.desktop #agentRail,body.electron #agentRail{grid-area:agents;min-height:0;height:auto;align-self:stretch}
+  body.desktop #workBoard,body.electron #workBoard{grid-area:board}
+  body.desktop #workLine,body.electron #workLine{grid-area:work}
+  body.desktop footer#foot,body.electron footer#foot{grid-area:foot;min-width:0;width:auto;max-width:100%}
   body.desktop #setup.panel.on,body.electron #setup.panel.on{grid-column:1/-1;grid-row:1/-1;max-width:min(720px,90vw);margin:0 auto;width:100%;overflow:auto}
   body.desktop .bub,body.electron .bub{max-width:100%}
   body.desktop #btnSess,body.electron #btnSess{display:none!important}
   body.desktop #btnBack,body.electron #btnBack{display:none!important}
   body.desktop .sess,body.electron .sess{flex:1;min-height:0}
   body.desktop #btnRail,body.electron #btnRail{display:inline-block!important}
-  body.desktop.sidebar-collapsed #app,body.electron.sidebar-collapsed #app{grid-template-columns:0 minmax(0,1fr);grid-template-areas:"main main" "foot foot"}
+  body.desktop.sidebar-collapsed #app,body.electron.sidebar-collapsed #app{grid-template-columns:0 minmax(0,1fr);grid-template-areas:"main"}
   body.desktop.sidebar-collapsed #picker.panel.on,body.electron.sidebar-collapsed #picker.panel.on{display:none!important;pointer-events:none}
   body.desktop.sidebar-collapsed .btn-settings.foot-settings,body.electron.sidebar-collapsed .btn-settings.foot-settings{display:inline-grid!important}
 }
@@ -930,11 +935,11 @@ body.electron .hdrbtn,body.electron button,body.electron input,body.electron tex
 #idePanel{display:none;flex-direction:column;min-height:0;border-top:1px solid var(--line);background:var(--bg2);max-height:48vh}
 #idePanel.on{display:flex}
 body.ide-open #idePanel{display:flex}
-body.desktop.ide-open #app,body.electron.ide-open #app{grid-template-rows:minmax(0,1fr) auto minmax(180px,38vh)}
+body.desktop.ide-open #app,body.electron.ide-open #app{grid-template-rows:minmax(0,1fr) minmax(180px,38vh)}
 body.desktop.ide-open #idePanel,body.electron.ide-open #idePanel{grid-area:ide;display:flex;max-height:none;height:100%;border-top:1px solid var(--line)}
 @media (min-width:900px){
-  body.desktop.ide-open #app,body.electron.ide-open #app{grid-template-areas:"side main" "side foot" "ide ide";grid-template-rows:minmax(0,1fr) auto minmax(200px,40vh)}
-  body.desktop.ide-open.sidebar-collapsed #app,body.electron.ide-open.sidebar-collapsed #app{grid-template-areas:"main main" "foot foot" "ide ide"}
+  body.desktop.ide-open #app,body.electron.ide-open #app{grid-template-areas:"side main" "ide ide";grid-template-rows:minmax(0,1fr) minmax(200px,40vh)}
+  body.desktop.ide-open.sidebar-collapsed #app,body.electron.ide-open.sidebar-collapsed #app{grid-template-areas:"main" "ide"}
 }
 .ide-wrap{display:grid;grid-template-columns:minmax(160px,22%) minmax(0,1fr);min-height:0;height:100%;flex:1}
 .ide-tree{overflow:auto;border-right:1px solid var(--line);padding:6px;min-height:0;background:var(--bg2)}
@@ -1527,15 +1532,6 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 </div>
 <div id="workBoard" class="work-board" hidden></div>
 <div class="work-line" id="workLine" data-on="0" aria-live="polite"><span class="work-spin-slot" aria-hidden="true"><span id="sendSpin" class="send-spin" hidden></span></span><span id="workNow"></span><button type="button" class="work-kill" id="workKill" hidden>Kill</button></div>
-<div id="horizonLoad" aria-live="polite" aria-busy="false">
-  <div class="horizon-stage" aria-hidden="true">
-    <div class="horizon-disk"></div>
-    <div class="horizon-ring"></div>
-    <div class="horizon-core"></div>
-  </div>
-  <div class="horizon-msg" id="horizonMsg"><b>opening</b></div>
-</div>
-</div>
 <footer id="foot" class="pulse-frame" style="display:none">
   <div class="queue" id="queue" aria-live="polite"></div>
   <div class="attach-bar" id="attachBar"></div>
@@ -1579,6 +1575,15 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
     </div>
   </div>
 </footer>
+<div id="horizonLoad" aria-live="polite" aria-busy="false">
+  <div class="horizon-stage" aria-hidden="true">
+    <div class="horizon-disk"></div>
+    <div class="horizon-ring"></div>
+    <div class="horizon-core"></div>
+  </div>
+  <div class="horizon-msg" id="horizonMsg"><b>opening</b></div>
+</div>
+</div>
 <div id="rxPop" hidden>
   <button type="button" id="rxCopy">Copy</button>
   <span id="rxQuick"></span>
