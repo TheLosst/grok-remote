@@ -357,14 +357,22 @@ function createChatRuntime(opts){
   function placeBatch(els,opts){
     (els||[]).forEach(el=>place(el,opts));
   }
+  function notifyRailCleared(){
+    const d=doc();
+    if(!d||typeof CustomEvent!=="function"||typeof d.dispatchEvent!=="function")return;
+    try{d.dispatchEvent(new CustomEvent("agent-rail-cleared"))}catch(e){}
+  }
   function dismiss(el){
     if(!el)return;
+    if(isHome(el)){clear();return}
     el.classList.add("dismissed");
     const r=room();
     if(r.curThoughtRow===el){r.curThought=null;r.curThoughtRow=null}
     sync();
   }
   function clear(){
+    const ro=state.railObserver;
+    if(ro){try{ro.disconnect()}catch(e){}}
     const list=listEl();
     if(list)list.innerHTML="";
     state.railClosed=false;
@@ -379,6 +387,8 @@ function createChatRuntime(opts){
     r.curUser=null;r.curAgent=null;
     r.userWireBuf="";
     r.pendingTools=new Set();
+    paintRailJump();
+    notifyRailCleared();
   }
   function gather(){
     const feed=doc()&&doc().getElementById("feed");
@@ -412,12 +422,7 @@ function createChatRuntime(opts){
     if(tab&&!tab._wired){tab.onclick=e=>{e.stopPropagation();setOpen(true)};tab._wired=true}
     if(hide&&!hide._wired){hide.onclick=e=>{e.stopPropagation();setOpen(false)};hide._wired=true}
     if(wipe&&!wipe._wired){
-      wipe.onclick=e=>{
-        e.stopPropagation();
-        const list=listEl();
-        if(list)[...list.children].forEach(el=>el.classList.add("dismissed"));
-        sync();
-      };
+      wipe.onclick=e=>{e.stopPropagation();clear()};
       wipe._wired=true;
     }
     if(pan&&!pan._wired){pan.addEventListener("click",e=>e.stopPropagation());pan._wired=true}

@@ -1279,7 +1279,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>
 <script src="/static/presets.js?v=2026-10-06-overlay"></script>
-<script src="/static/chat-runtime.js?v=2026-12-12-agents"></script>
+<script src="/static/chat-runtime.js?v=2026-12-12-rail"></script>
 <script src="/static/work-dock.js?v=2026-10-06-overlay" defer></script>
 <script src="/static/voice-mode.js?v=2026-10-06-overlay" defer></script>
 <script src="/static/cockpit-features.js?v=2026-12-12-compact" defer></script>
@@ -5483,6 +5483,7 @@ function dismissAgentView(el){if(window.grokChat)window.grokChat.dismiss(el)}
 function syncAgentRail(maybeOpen){if(window.grokChat)window.grokChat.sync(maybeOpen)}
 function setAgentRailOpen(on){if(window.grokChat)window.grokChat.setOpen(on)}
 function clearAgentRail(){if(window.grokChat)window.grokChat.clear()}
+document.addEventListener("agent-rail-cleared",()=>{try{resetBubbles()}catch(e){}});
 function gatherAgentViewsFromFeed(){if(window.grokChat)window.grokChat.gather()}
 function linkTargetFromEl(el){
   if(!el)return "";
@@ -5559,6 +5560,9 @@ window.bindPathOpens=bindPathOpens;
 function bindAgentRail(){if(window.grokChat)window.grokChat.bind()}
 function appendThought(text){
   if(!showThoughts||ux.hideThink)return;
+  if(curThoughtRow&&(curThoughtRow.classList.contains("dismissed")||!curThoughtRow.isConnected)){
+    curThought=null;curThoughtRow=null;
+  }
   if(!curThought){
     const home=document.querySelector(".agent-home-act");
     const rows=home?[...home.querySelectorAll(".thought-row")].filter(r=>!r.classList.contains("dismissed")):[];
@@ -5731,6 +5735,7 @@ function upsertTool(u){
   curUser=null;curAgent=null;curThought=null;curThoughtRow=null;
   const id=u.toolCallId||u.tool_call_id||u.id||u.title||Math.random().toString(36).slice(2);
   let el=toolMap[id];
+  if(el&&!el.isConnected){delete toolMap[id];el=null}
   if(!el){
     el=document.createElement("div");
     el.className="tool"+(ux.collapseTools||historyPainting||replaying?" collapsed":"");

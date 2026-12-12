@@ -11,6 +11,7 @@
 - `/compact` is the real compact command. The context meter follows the live token count, so it drops when compaction finishes instead of sticking on the pre-compact `signals.json` snapshot. The context window names the model this chat is using now (`summary.json` `current_model_id`); `primaryModelId` stays the historical majority.
 - The in-chat compact line is one status. It reads "Compacting context…" with a pulse only while the shrink is in flight. The same line then becomes "Compacted · 179k → 21k". A turn end, a cancel, or a sharp drop in the live count settles it, so it cannot keep saying compacting after the meter has already fallen.
 - The Agents list follows the newest row. That row keeps a light bar so it stays obvious. Scrolling up pauses the follow and shows a Latest button.
+- Clear on the Agents list removes the cards. The next thought or tool opens a fresh list. Dismissing one row no longer keeps later updates inside the hidden card.
 - Hub prefers `~/.grok/bin/grok-native` when `grok --version` reports the unified agent-host build.
 
 ## 2026-10-06 v1.11.0 phones connect, Amni-Scient look, Linux first-class, companion brains

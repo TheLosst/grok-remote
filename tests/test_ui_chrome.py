@@ -242,7 +242,7 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "const linking=connecting||!!(ws&&(ws.readyState===0||ws.readyState===1))" in html
     assert "#chatStage:not(.on){display:none!important" in html
     assert "#chatStage:not(.on){display:none!important" in braid
-    assert 'src="/static/chat-runtime.js?v=2026-12-12-agents"' in html
+    assert 'src="/static/chat-runtime.js?v=2026-12-12-rail"' in html
     assert "braid-layout.css?v=1.8.34" in html
     assert "grok-archive-skin.css?v=26" in html
     assert 'id="btnAgentRailLatest"' in html
@@ -348,6 +348,12 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "railFollow" in runtime
     assert "function stickAgentRail" in runtime
     assert 'classList.toggle("is-latest"' in runtime.replace(" ","")
+    assert "agent-rail-cleared" in runtime
+    assert "ro.disconnect" in runtime
+    assert "if(isHome(el)){clear();return}" in runtime
+    assert "agent-rail-cleared" in html
+    assert '!curThoughtRow.isConnected' in html
+    assert "if(el&&!el.isConnected){delete toolMap[id];el=null}" in html
     assert 'classList.contains("settled")' in runtime
     assert "function turnHasAgentReply" in html
     assert "underReply" in html
