@@ -5,6 +5,7 @@
 - Default skin is **Grok**: charcoal canvas, system/SF Pro type, unbubbled replies, pill composer with a round send. Amni-Scient stays in Theme. Existing Scient installs migrate once (`grok_remote_skin_v=app-2026-12`).
 - Chat column fills the space next to Agents on every skin, including Scient. Your bubbles sit on the right of that column; agent replies use the full column. Agents rail `clamp(420px, 30vw, 760px)`.
 - Composer sits in the chat column. Agents stretch down beside it into the space the full-width input used to occupy.
+- Grok composer focus stays on the pill. The field no longer draws a white ring when it grows, hover no longer nudges cards, and text selection is a quiet wash.
 - Hub prefers `~/.grok/bin/grok-native` when `grok --version` reports the unified agent-host build.
 
 ## 2026-10-06 v1.11.0 phones connect, Amni-Scient look, Linux first-class, companion brains

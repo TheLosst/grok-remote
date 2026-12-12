@@ -80,6 +80,8 @@ def test_grok_app_theme_default():
     assert "--bg:#1a1a1a" in (ROOT/"web"/"theme-tokens.css").read_text(encoding="utf-8")
     assert "pill composer" in SKIN or "unbubbled replies" in SKIN
     assert "button.send::after" in SKIN
+    assert "textarea#box:focus-visible" in SKIN
+    assert "Composer chrome stays on the pill" in SKIN
 
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV

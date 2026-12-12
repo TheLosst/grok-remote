@@ -124,13 +124,10 @@ html[data-layout="braid"][data-variant="grok"] .picker-head input {
 
 html[data-layout="braid"][data-variant="grok"] #chatTopSearch:focus,
 html[data-layout="braid"][data-variant="grok"] #sessFilter:focus,
-html[data-layout="braid"][data-variant="grok"] .picker-head input:focus,
-html[data-layout="braid"][data-variant="grok"] textarea#box:focus {
+html[data-layout="braid"][data-variant="grok"] .picker-head input:focus {
   border-color: var(--archive-border-strong) !important;
   background: var(--archive-subtle) !important;
-  box-shadow:
-    0 0 0 2px var(--archive-canvas),
-    0 0 0 4px var(--archive-focus) !important;
+  box-shadow: none !important;
   outline: none !important;
 }
 
@@ -798,12 +795,9 @@ html[data-layout="legacy"][data-variant="grok"] textarea#box {
 
 html[data-layout="legacy"][data-variant="grok"] #chatTopSearch:focus,
 html[data-layout="legacy"][data-variant="grok"] #sessFilter:focus,
-html[data-layout="legacy"][data-variant="grok"] .picker-head input:focus,
-html[data-layout="legacy"][data-variant="grok"] textarea#box:focus {
+html[data-layout="legacy"][data-variant="grok"] .picker-head input:focus {
   border-color: var(--archive-border-strong) !important;
-  box-shadow:
-    0 0 0 2px var(--archive-canvas),
-    0 0 0 4px var(--archive-focus) !important;
+  box-shadow: none !important;
   outline: none !important;
 }
 
@@ -1619,5 +1613,76 @@ html[data-variant="grok"][data-layout="braid"][data-mode="dark"] .rail-main-acts
 }
 html[data-variant="grok"] .row.msg.latest .bub {
   animation: none !important;
+  box-shadow: none !important;
+}
+
+/* Composer chrome stays on the pill. The field itself never grows a ring. */
+html[data-variant="grok"] textarea#box,
+html[data-variant="grok"] textarea#box:hover,
+html[data-variant="grok"] textarea#box:focus,
+html[data-variant="grok"] textarea#box:focus-visible,
+html[data-layout="braid"][data-variant="grok"] textarea#box,
+html[data-layout="braid"][data-variant="grok"] textarea#box:hover,
+html[data-layout="braid"][data-variant="grok"] textarea#box:focus,
+html[data-layout="braid"][data-variant="grok"] textarea#box:focus-visible,
+html[data-layout="legacy"][data-variant="grok"] textarea#box,
+html[data-layout="legacy"][data-variant="grok"] textarea#box:hover,
+html[data-layout="legacy"][data-variant="grok"] textarea#box:focus,
+html[data-layout="legacy"][data-variant="grok"] textarea#box:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  transition: none !important;
+  caret-color: var(--tx);
+}
+html[data-variant="grok"] .composer:focus-within,
+html[data-layout="braid"][data-variant="grok"] .composer:focus-within,
+html[data-layout="legacy"][data-variant="grok"] .composer:focus-within {
+  border-color: var(--line2) !important;
+  box-shadow: none !important;
+}
+html[data-variant="grok"] .composer :focus,
+html[data-variant="grok"] .composer :focus-visible,
+html[data-variant="grok"] .composer:focus-visible {
+  outline: none !important;
+}
+html[data-variant="grok"] ::selection {
+  background: rgba(255, 255, 255, .18);
+  color: inherit;
+}
+html[data-variant="grok"][data-mode="light"] ::selection {
+  background: rgba(0, 0, 0, .14);
+  color: inherit;
+}
+html[data-layout="braid"][data-variant="grok"] footer#foot,
+html[data-layout="legacy"][data-variant="grok"] footer#foot,
+html[data-variant="grok"] footer#foot {
+  overflow: visible !important;
+}
+html[data-variant="grok"] .foot-status,
+html[data-variant="grok"] .foot-quiet {
+  overflow: visible !important;
+}
+html[data-variant="grok"] .tool:hover,
+html[data-variant="grok"] .agent-rail-list .tool:hover,
+html[data-variant="grok"] .agent-rail-list .thought-row:hover,
+html[data-variant="grok"] .agent-rail-list .agent-job:hover,
+html[data-variant="grok"] .collapsible:hover,
+html[data-variant="grok"] .sess .item:hover,
+html[data-variant="grok"] .mode-chip:hover,
+html[data-variant="grok"] .theme-chip:hover,
+html[data-variant="grok"] button:hover,
+html[data-variant="grok"] button:active {
+  transform: none !important;
+}
+html[data-variant="grok"] .tool:hover,
+html[data-variant="grok"] .agent-rail-list .tool:hover,
+html[data-variant="grok"] .agent-rail-list .thought-row:hover,
+html[data-variant="grok"] .agent-rail-list .agent-job:hover,
+html[data-variant="grok"] .collapsible:hover {
+  border-color: var(--line2) !important;
   box-shadow: none !important;
 }
