@@ -1273,7 +1273,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 <script src="/static/chat-runtime.js?v=2026-10-06-overlay"></script>
 <script src="/static/work-dock.js?v=2026-10-06-overlay" defer></script>
 <script src="/static/voice-mode.js?v=2026-10-06-overlay" defer></script>
-<script src="/static/cockpit-features.js?v=rx8-2026-10-06-overlay" defer></script>
+<script src="/static/cockpit-features.js?v=2026-12-12-ctx" defer></script>
 <script src="/static/ide.js?v=2026-10-06-overlay" defer></script>
 </head>
 <body>
@@ -5945,6 +5945,9 @@ function handleUpdate(u,sessionId,meta){
     }else appendPlan(u);
   }
   else if(t==="session_recap")appendRecap(u);
+  else if(t==="auto_compact_completed"){
+    if(!replaying&&!historyPainting&&window.grokCockpit&&window.grokCockpit.noteCompact)window.grokCockpit.noteCompact(u);
+  }
   else if(t==="turn_completed"||t==="task_completed"){
     userWireBuf="";
     const waitingNewer=!!(handleMsg._waitPrompt&&pending.has(handleMsg._waitPrompt));
@@ -8633,6 +8636,7 @@ async function sendPrompt(forcedMode){
         }
       }catch(e){chip("slash: "+e);return}
     }
+    if(/^\/compact\b/i.test(tRaw))chip("compacting…");
     const mode=(forcedMode&&["interject","queue","fyi"].includes(forcedMode))?forcedMode:msgMode;
     box.value="";box.style.height="auto";
     if(sendSid){composerDrafts[sendSid]="";delete pendingFilesBy[sendSid];schedulePersistDrafts()}

@@ -2452,6 +2452,120 @@ class RemoteLoopManager:
    return
   finally:
    self._tasks.pop(jid,None)
+def _num(v):
+ if v is None or v=="":return None
+ try:return int(float(v))
+ except Exception:return None
+def _ts(v):
+ if v is None or v=="":return None
+ try:return float(v)
+ except Exception:return None
+def reconcile_context_used(signals_used,signals_mtime,token_ts,token_used,compact_ts,compact_before,compact_after):
+ """Context size to show. signals.json keeps the pre-compact count.
+
+ A compact result, then later stream totalTokens, are newer measurements
+ and replace that snapshot. A signals file written after the compact wins
+ again, including when the window fills back up.
+ """
+ used=_num(signals_used)
+ at=_ts(signals_mtime) or 0.0
+ source="signals" if used is not None else ""
+ c_after=_num(compact_after)
+ c_ts=_ts(compact_ts)
+ sig_ts=_ts(signals_mtime)
+ if c_after is not None and c_ts is not None and (used is None or sig_ts is None or sig_ts<=c_ts+2.0):
+  used=c_after
+  at=c_ts
+  source="compact"
+ t_used=_num(token_used)
+ t_ts=_ts(token_ts)
+ if t_used is not None and t_ts is not None and t_ts+0.001>=at:
+  used=t_used
+  at=t_ts
+  source="stream"
+ return used,at,source or "signals"
+def latest_context_markers(updates_path,tail_bytes=2_000_000):
+ """Newest totalTokens and compact result in the session log tail.
+
+ Returns (token_ts, token_used, compact_ts, compact_before, compact_after, model_id).
+ """
+ token_ts=token_used=compact_ts=compact_before=compact_after=None
+ model_id=None
+ path=Path(updates_path)
+ try:
+  if not path.is_file():return token_ts,token_used,compact_ts,compact_before,compact_after,model_id
+  size=path.stat().st_size
+  with open(path,"rb") as f:
+   start=max(0,size-int(tail_bytes))
+   f.seek(start)
+   if start:f.readline()
+   for raw in f:
+    if b"totalTokens" not in raw and b"auto_compact_completed" not in raw and b"modelId" not in raw:continue
+    try:obj=json.loads(raw)
+    except Exception:continue
+    if not isinstance(obj,dict):continue
+    ts=_ts(obj.get("timestamp")) or 0.0
+    params=obj.get("params") if isinstance(obj.get("params"),dict) else {}
+    upd=params.get("update") if isinstance(params.get("update"),dict) else {}
+    if upd.get("sessionUpdate")=="auto_compact_completed":
+     compact_ts=ts
+     compact_before=upd.get("tokens_before")
+     compact_after=upd.get("tokens_after")
+     continue
+    meta=params.get("_meta") if isinstance(params.get("_meta"),dict) else {}
+    um=upd.get("_meta") if isinstance(upd.get("_meta"),dict) else {}
+    mid=meta.get("modelId") or um.get("modelId")
+    if mid:model_id=str(mid)
+    tok=None
+    for src in (meta,um):
+     if src.get("totalTokens") is not None:tok=src.get("totalTokens")
+    if tok is not None:
+     token_ts=ts
+     token_used=tok
+ except Exception:
+  pass
+ return token_ts,token_used,compact_ts,compact_before,compact_after,model_id
+def session_context_snapshot(sdir):
+ sdir=Path(sdir)
+ sig={}
+ sig_mtime=None
+ p=sdir/"signals.json"
+ if p.is_file():
+  sig=json.loads(p.read_text(encoding="utf-8",errors="replace")) or {}
+  try:sig_mtime=p.stat().st_mtime
+  except Exception:sig_mtime=None
+ used=sig.get("contextTokensUsed")
+ if used is None:used=sig.get("context_tokens_used")
+ win=sig.get("contextWindowTokens")
+ if win is None:win=sig.get("context_window_tokens")
+ current=""
+ effort=""
+ sp=sdir/"summary.json"
+ if sp.is_file():
+  try:
+   summ=json.loads(sp.read_text(encoding="utf-8",errors="replace")) or {}
+   current=str(summ.get("current_model_id") or "").strip()
+   effort=str(summ.get("reasoning_effort") or "").strip()
+   if win is None and summ.get("context_window"):win=summ.get("context_window")
+  except Exception:pass
+ token_ts,token_used,compact_ts,compact_before,compact_after,tail_model=latest_context_markers(sdir/"updates.jsonl")
+ if not current and tail_model:current=tail_model
+ used,measured_at,source=reconcile_context_used(used,sig_mtime,token_ts,token_used,compact_ts,compact_before,compact_after)
+ usage=None
+ if used is not None and win:
+  try:usage=round(100.0*float(used)/float(win),1)
+  except Exception:usage=None
+ models=sig.get("modelsUsed") if isinstance(sig.get("modelsUsed"),list) else []
+ return {
+  "contextTokensUsed":used,"contextWindowTokens":win,"contextWindowUsage":usage,
+  "contextSource":source,"measuredAt":measured_at or None,
+  "turnCount":sig.get("turnCount"),"toolCallCount":sig.get("toolCallCount"),
+  "currentModelId":current or None,
+  "primaryModelId":sig.get("primaryModelId") or sig.get("primary_model_id"),
+  "modelsUsed":[str(m) for m in models if m],
+  "reasoningEffort":effort or None,
+  "signals":sig,
+ }
 async def main_async(a):
  try:
   import aiohttp
@@ -3025,27 +3139,13 @@ async def main_async(a):
   sdir=find_session_dir(sid,cwd or None)
   if not sdir:
    return web.json_response({"ok":False,"error":"session dir not found","sessionId":sid},status=404,headers={"Cache-Control":"no-store"})
-  sig={}
   try:
-   p=sdir/"signals.json"
-   if p.is_file():sig=json.loads(p.read_text(encoding="utf-8",errors="replace")) or {}
+   snap=await asyncio.get_event_loop().run_in_executor(None,lambda:session_context_snapshot(sdir))
   except Exception as e:
    return web.json_response({"ok":False,"error":str(e),"sessionId":sid},status=500,headers={"Cache-Control":"no-store"})
-  used=sig.get("contextTokensUsed")
-  if used is None:used=sig.get("context_tokens_used")
-  win=sig.get("contextWindowTokens")
-  if win is None:win=sig.get("context_window_tokens")
-  usage=sig.get("contextWindowUsage")
-  if usage is None and used is not None and win:
-   try:usage=round(100.0*float(used)/float(win),1)
-   except Exception:usage=None
-  return web.json_response({
-   "ok":True,"sessionId":sid,"dir":str(sdir),
-   "contextTokensUsed":used,"contextWindowTokens":win,"contextWindowUsage":usage,
-   "turnCount":sig.get("turnCount"),"toolCallCount":sig.get("toolCallCount"),
-   "primaryModelId":sig.get("primaryModelId") or sig.get("primary_model_id"),
-   "signals":sig
-  },headers={"Cache-Control":"no-store"})
+  body={"ok":True,"sessionId":sid,"dir":str(sdir)}
+  body.update(snap)
+  return web.json_response(body,headers={"Cache-Control":"no-store"})
  async def room_feed(request):
   if room_store is None:return web.json_response({"ok":False,"error":"room module unavailable"},status=503)
   since=request.query.get("since") or 0

@@ -99,6 +99,21 @@ def test_open_chat_keeps_its_folder():
     assert 'aria-current","true"' in HTML
     assert "inset 2px 0 0 #f3f3f3" in SKIN
 
+def test_compact_updates_context_and_current_model():
+    assert "auto_compact_completed" in HTML
+    assert "noteCompact" in HTML
+    assert "compacting…" in HTML
+    assert "Math.max(S.ctx.used" not in COCK
+    assert "function noteCompact" in COCK
+    assert "currentModelId" in COCK
+    assert "contextSource" in COCK
+    assert "Also used:" in COCK
+    assert "Ask agent to compact" not in COCK
+    assert "Compact this session: summarize durable decisions" not in COCK
+    assert "def reconcile_context_used" in SRV
+    assert "def session_context_snapshot" in SRV
+    assert '"currentModelId"' in SRV
+
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV
     assert "grok=find_grok_serve()" in SRV

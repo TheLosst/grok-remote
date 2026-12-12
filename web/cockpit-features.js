@@ -52,13 +52,28 @@ function noteContextFromMeta(meta){
  const used=meta.totalTokens||meta.contextTokensUsed||meta.context_tokens_used||meta.tokensUsed;
  const win=meta.contextWindowTokens||meta.context_window_tokens||meta.totalContextTokens;
  if(used!=null&&+used>0){
-  S.ctx.used=Math.max(S.ctx.used||0,+used);
+  S.ctx.used=+used;
   S.ctx.source="stream";
-  S.ctx.updatedAt=Date.now();
+  S.ctx.streamAt=Date.now();
+  S.ctx.updatedAt=S.ctx.streamAt;
+  if(S.ctx.window)S.ctx.usage=Math.round(100*S.ctx.used/S.ctx.window);
  }
  if(win!=null&&+win>0)S.ctx.window=+win;
- if(meta.modelId)S.ctx.model=meta.modelId;
+ if(meta.modelId)S.ctx.model=String(meta.modelId);
  paintCtxMeter();
+}
+function noteCompact(u){
+ if(!u)return;
+ const after=+u.tokens_after||+u.tokensAfter||0;
+ const before=+u.tokens_before||+u.tokensBefore||0;
+ if(!(after>0))return;
+ S.ctx.used=after;
+ S.ctx.source="compact";
+ S.ctx.streamAt=Date.now();
+ S.ctx.updatedAt=S.ctx.streamAt;
+ if(S.ctx.window)S.ctx.usage=Math.round(100*after/S.ctx.window);
+ paintCtxMeter();paintBudget();
+ chip("context "+fmtTok(before)+" → "+fmtTok(after));
 }
 function paintBudget(){
  const used=S.ctx.used||0;
@@ -88,13 +103,23 @@ async function refreshSessionContext(){
  try{
   const j=await jfetch("/api/session/signals?sessionId="+encodeURIComponent(sid)+"&cwd="+encodeURIComponent(cwd||"."));
   if(!j||!j.ok)return;
-  if(j.contextTokensUsed!=null)S.ctx.used=+j.contextTokensUsed||0;
+  const incoming=j.contextTokensUsed!=null?+j.contextTokensUsed||0:null;
+  const src=j.contextSource||"signals";
+  const live=S.ctx.source==="stream"||S.ctx.source==="compact";
+  const fresh=!!(S.ctx.streamAt&&Date.now()-S.ctx.streamAt<120000);
+  const staleSnap=live&&fresh&&src==="signals"&&incoming!=null&&incoming>S.ctx.used;
+  if(incoming!=null&&!staleSnap){
+   S.ctx.used=incoming;
+   S.ctx.source=src==="stream"?"stream":(src==="compact"?"compact":"signals");
+   S.ctx.updatedAt=Date.now();
+  }
   if(j.contextWindowTokens!=null)S.ctx.window=+j.contextWindowTokens||500000;
-  if(j.contextWindowUsage!=null)S.ctx.usage=+j.contextWindowUsage;
-  if(j.primaryModelId)S.ctx.model=j.primaryModelId;
+  if(!staleSnap&&S.ctx.used&&S.ctx.window)S.ctx.usage=Math.round(100*S.ctx.used/S.ctx.window);
+  else if(!staleSnap&&j.contextWindowUsage!=null)S.ctx.usage=+j.contextWindowUsage;
+  if(j.currentModelId)S.ctx.model=String(j.currentModelId);
+  else if(!S.ctx.model&&j.primaryModelId)S.ctx.model=String(j.primaryModelId);
+  S.ctx.alsoUsed=Array.isArray(j.modelsUsed)?j.modelsUsed.map(String).filter(m=>m&&m!==S.ctx.model):[];
   if(j.turnCount!=null)S.budget.turns=+j.turnCount||S.budget.turns;
-  S.ctx.source="signals";
-  S.ctx.updatedAt=Date.now();
   paintCtxMeter();paintBudget();
  }catch(e){}
 }
@@ -493,8 +518,8 @@ function paintCtxMeter(){
  el.style.display="";
  const used=S.ctx.used||0;
  const win=S.ctx.window||500000;
- let pct=S.ctx.usage!=null?Math.min(100,Math.round(+S.ctx.usage)):0;
- if(!pct&&used&&win)pct=Math.min(100,Math.round(100*used/win));
+ let pct=used&&win?Math.min(100,Math.round(100*used/win)):0;
+ if(!pct&&S.ctx.usage!=null)pct=Math.min(100,Math.round(+S.ctx.usage));
  if(!used&&!S.ctx.usage&&S.ctx.source==="idle"){
   el.style.setProperty("--ctx","0%");
   el.title="Context — open a session (reads session signals)";
@@ -503,7 +528,7 @@ function paintCtxMeter(){
   return;
  }
  el.style.setProperty("--ctx",pct+"%");
- const src=S.ctx.source==="signals"?"session":(S.ctx.source==="stream"?"live":"est");
+ const src=S.ctx.source==="signals"?"session":(S.ctx.source==="stream"?"live":(S.ctx.source==="compact"?"compact":"est"));
  el.title=fmtTok(used)+" / "+fmtTok(win)+" tokens ("+pct+"%) · "+src+(S.ctx.model?" · "+S.ctx.model:"");
  el.innerHTML="<i></i><span>"+fmtTok(used)+" / "+fmtTok(win)+" · "+pct+"%</span>";
  el.classList.toggle("hot",pct>=80);el.classList.toggle("warn",pct>=55&&pct<80);
@@ -575,7 +600,7 @@ function bindSlashComplete(){
  if(!v.startsWith("/")||v.includes(" ")||v.includes("\n")){hide();return}
  const q=v.slice(1).toLowerCase();
  const cmds=(window.commands||[]).concat([
- {name:"compact",description:"Ask agent to compact context"},
+ {name:"compact",description:"Compact conversation history"},
  {name:"clear",description:"Local: clear chat view (session stays)"},
  {name:"cost",description:"Show local budget / context estimate"},
  {name:"diff",description:"Load working-tree git diff into chat"},
@@ -624,10 +649,6 @@ function bindSlashComplete(){
  if(tv==="/effort"||tv.startsWith("/effort ")||tv==="/actor"||tv.startsWith("/actor ")||tv==="/loop"||tv.startsWith("/loop ")||tv==="/loops"||tv==="/unloop"||tv.startsWith("/unloop")){
  e.preventDefault();hide();
  if(window.handleRemoteSlash){window.handleRemoteSlash(tv).then(()=>{box.value=""}).catch(err=>chip(String(err)));return}
- }
- if(tv.startsWith("/compact")){
- e.preventDefault();hide();
- box.value="Compact this session: summarize durable decisions, open tasks, and key file paths. Drop redundant chat. Keep actionable next steps.";
  }
  });
  if(!O())document.addEventListener("click",e=>{if(!menu.contains(e.target)&&e.target!==box)hide()});
@@ -742,7 +763,9 @@ function injectChrome(){
       refreshSessionContext().finally(()=>{
         const used=S.ctx.used||0,win=S.ctx.window||500000;
         const pct=win?Math.round(100*used/win):(S.ctx.usage||0);
-        dlg("alert","Context window\n\n"+fmtTok(used)+" / "+fmtTok(win)+" tokens ("+pct+"%)\nSource: "+(S.ctx.source||"?")+(S.ctx.model?"\nModel: "+S.ctx.model:"")+"\nTurns: "+(S.budget.turns||0)+"\n\nUses session signals.json (same as Grok Build), not feed-length guesses.");
+        const src=S.ctx.source==="signals"?"session":(S.ctx.source==="stream"?"live":(S.ctx.source==="compact"?"compact":(S.ctx.source||"?")));
+        const also=(S.ctx.alsoUsed||[]).filter(m=>m&&m!==S.ctx.model);
+        dlg("alert","Context window\n\n"+fmtTok(used)+" / "+fmtTok(win)+" tokens ("+pct+"%)\nSource: "+src+(S.ctx.model?"\nModel: "+S.ctx.model:"")+(also.length?"\nAlso used: "+also.join(", "):"")+"\nTurns: "+(S.budget.turns||0)+"\n\nModel is the one this chat is using now. The count drops after /compact.");
       });
     };
     ctx._wired=true;
@@ -761,7 +784,7 @@ function injectChrome(){
 }
 
 window.grokCockpit={
- S,renderDiffBlock,pushTerm,trackBg,consumeAtFilesIntoBlocks,noteUsage,noteContextFromMeta,pinSession,checkpointNow,
+ S,renderDiffBlock,pushTerm,trackBg,consumeAtFilesIntoBlocks,noteUsage,noteContextFromMeta,noteCompact,pinSession,checkpointNow,
  isAlwaysPerm(key){return !!S.alwaysPerm[key]},
  setAlwaysPerm(key,v){if(v)S.alwaysPerm[key]=1;else delete S.alwaysPerm[key];saveAlways()},
  openAtPicker,searchChat,exportChat,startVoice,stopTurn,refreshGit,showGitDiff,paintCtxMeter,refreshSessionContext,

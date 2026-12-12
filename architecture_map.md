@@ -3,6 +3,7 @@
 **Updated:** 2026-12-12 · wide cockpit
 - Chat stage is a full-width column beside Agents (`--archive-content-max: 100%`). User bubbles `margin-left: auto` inside that column.
 - Visible session bar: model + effort + ctx. Picker reads `GET /api/models` (Grok `models_cache.json`) and applies via `POST /api/models` → `session/set_model`.
+- Context meter: `GET /api/session/signals` reconciles `signals.json` with the newest `auto_compact_completed` and stream `totalTokens`. The dialog model is `summary.json` `current_model_id`, not `primaryModelId`. `/compact` is forwarded to the agent.
 - `GET /api/fs/browse?path=` lists any readable directory (new-chat cwd picker). `/api/fs/list` stays workspace-rooted.
 - Slash overlay uses `Overlay.open({anchor:box})` so `placeFixedMenu` moves it onto `document.body`.
 
