@@ -550,10 +550,10 @@ Safety: Go/XR designed for glanceable status; full tool dumps are not spoken.
 ## Themes
 
 - `data-variant` + `data-mode` on `<html>`
-- Product: scient, grok, ai, explore, calc, learn, crypt, haven, core
+- Product: grok (default: charcoal, unbubbled replies, pill composer), scient, ai, explore, calc, learn, crypt, haven, core
 - X-like skins (UI labels): AIM-like, Win95-like, C64-like, Atari-like, Ubuntu-like, Matrix-like, DOS-like, Amiga-like
 - Modes: dark, light
-- Storage: `grok_remote_variant`, `grok_remote_mode`, `grok_remote_theme`
+- Storage: `grok_remote_variant`, `grok_remote_mode`, `grok_remote_theme`; one-time Grok default migrate via `grok_remote_skin_v=app-2026-12`
 
 ## Runtime ports (defaults)
 

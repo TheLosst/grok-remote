@@ -37,20 +37,27 @@
     var mode=p.get("mode")||localStorage.getItem("grok_remote_mode")||"";
     if(!variant&&raw)variant=raw==="light"?"grok":raw.split("-")[0];
     if(!mode&&raw)mode=raw==="light"||/-light$/.test(raw)?"light":"dark";
-    if(!variant||variant==="prayer")variant="scient";
+    if(!variant||variant==="prayer")variant="grok";
+    try{
+      if(localStorage.getItem("grok_remote_skin_v")!=="app-2026-12"){
+        if(!variant||variant==="scient"||variant==="prayer")variant="grok";
+        localStorage.setItem("grok_remote_skin_v","app-2026-12");
+        localStorage.setItem("grok_remote_variant",variant);
+      }
+    }catch(e2){}
     if(mode!=="light")mode="dark";
     root.setAttribute("data-layout",layout);
     root.setAttribute("data-variant",variant);
     root.setAttribute("data-mode",mode);
     var meta=document.getElementById("themeColor");
-    if(meta)meta.setAttribute("content",variant==="grok"?(mode==="light"?"#fafafa":"#111113"):variant==="scient"?(mode==="light"?"#F3F2EF":"#08090B"):(mode==="light"?"#f7f7f8":"#0b0d12"));
+    if(meta)meta.setAttribute("content",variant==="grok"?(mode==="light"?"#f7f7f7":"#1a1a1a"):variant==="scient"?(mode==="light"?"#F3F2EF":"#08090B"):(mode==="light"?"#f7f7f8":"#0b0d12"));
   }catch(e){
     root.setAttribute("data-layout","braid");
-    root.setAttribute("data-variant","scient");
+    root.setAttribute("data-variant","grok");
     root.setAttribute("data-mode","dark");
   }
 })();</script>
-<link rel="stylesheet" href="/static/theme-tokens.css?v=2026-10-06-scient"/>
+<link rel="stylesheet" href="/static/theme-tokens.css?v=2026-12-12-grok"/>
 <link rel="stylesheet" href="/static/braid-layout.css?v=1.8.33"/>
 <style>
 :root{
@@ -1241,7 +1248,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 #voiceHud.xr .vh-line{font-size:18px}
 }
 </style>
-<link rel="stylesheet" href="/static/grok-archive-skin.css?v=21"/>
+<link rel="stylesheet" href="/static/grok-archive-skin.css?v=22"/>
 <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v=2026-10-06-overlay"/>
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>
@@ -1917,8 +1924,8 @@ let personaId="default",directionId="none",personaApplied=new Set(),lastSetupQue
 let currentModelId="grok-4.5",reasoningEffort="low",effortLevels=["low","medium","high"],availableModels=[],modelCatalog=null,pickModelId="",pickEffort="",pickWindow=0,currentContextWindow=0;
 const personaSheet=document.getElementById("personaSheet"),btnPersona=document.getElementById("btnPersona");
 const VARIANTS=[
+  {id:"grok",label:"Grok",sw:"#f3f3f3",swLight:"#111111",brand:"GROK"},
   {id:"scient",label:"Amni-Scient",sw:"#C89B4E",swLight:"#8A6318",brand:"AMNI-SCIENT"},
-  {id:"grok",label:"Grok",sw:"#e4e4e7",swLight:"#18181b",brand:"GROK BUILD"},
   {id:"ai",label:"AI",sw:"#ffb74d",swLight:"#e65100",brand:"AMNI-AI"},
   {id:"explore",label:"Explore",sw:"#00b4ff",swLight:"#0277bd",brand:"AMNI-EXPLORE"},
   {id:"calc",label:"Calc",sw:"#ff6b35",swLight:"#d84315",brand:"AMNI-CALC"},
@@ -1936,7 +1943,7 @@ const VARIANTS=[
   {id:"amiga",label:"Amiga-like",sw:"#ff8800",swLight:"#ff8800",brand:"AMIGA-LIKE",legacy:true}
 ];
 function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-const DEAD_VARIANTS=new Set(["prayer"]),DEFAULT_VARIANT="scient";
+const DEAD_VARIANTS=new Set(["prayer"]),DEFAULT_VARIANT="grok";
 function migrateTheme(raw){
   if(!raw)return{variant:DEFAULT_VARIANT,mode:"dark"};
   if(raw==="light")return{variant:"grok",mode:"light"};

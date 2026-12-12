@@ -1399,3 +1399,225 @@ html[data-variant="grok"] .more-menu button {
 html[data-variant="grok"] .more-menu .mm-grid button {
   border-radius: 999px !important;
 }
+
+/* Grok app vibe: quiet charcoal, unbubbled replies, pill composer. */
+html[data-variant="grok"] body,
+html[data-layout="braid"][data-variant="grok"] body,
+html[data-layout="legacy"][data-variant="grok"] body {
+  background: var(--bg) !important;
+  background-image: none !important;
+  font-family: var(--font) !important;
+  letter-spacing: -.011em;
+}
+html[data-variant="grok"] body::before,
+html[data-variant="grok"] #app::before,
+html[data-variant="grok"] #app::after {
+  display: none !important;
+}
+html[data-variant="grok"] .pulse-frame,
+html[data-variant="grok"] header.pulse-frame,
+html[data-variant="grok"] footer.pulse-frame,
+html[data-variant="grok"] main.pulse-frame {
+  animation: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-variant="grok"] .row.msg .nm,
+html[data-variant="grok"] .row.me .nm {
+  display: none !important;
+}
+html[data-variant="grok"][data-layout="braid"] .row.me .bub,
+html[data-variant="grok"][data-layout="legacy"] .row.me .bub,
+html[data-variant="grok"][data-layout="braid"] body.clean .row.me .bub,
+html[data-variant="grok"][data-layout="legacy"] body.clean .row.me .bub,
+html[data-variant="grok"][data-layout="braid"] .row.me .bub:hover,
+html[data-variant="grok"][data-layout="legacy"] .row.me .bub:hover,
+html[data-variant="grok"][data-layout="braid"] body.desktop .row.me .bub,
+html[data-variant="grok"][data-layout="braid"] body.electron .row.me .bub,
+html[data-variant="grok"][data-layout="braid"] .row.me.latest .bub,
+html[data-variant="grok"][data-layout="legacy"] .row.me.latest .bub {
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: var(--me-bg) !important;
+  box-shadow: none !important;
+  padding: 10px 16px !important;
+  color: var(--tx) !important;
+}
+html[data-variant="grok"][data-layout="braid"] .row.msg:not(.me) .bub,
+html[data-variant="grok"][data-layout="legacy"] .row.msg:not(.me) .bub,
+html[data-variant="grok"][data-layout="braid"] body.clean .row.msg:not(.me) .bub,
+html[data-variant="grok"][data-layout="legacy"] body.clean .row.msg:not(.me) .bub,
+html[data-variant="grok"][data-layout="braid"] .row.msg.latest:not(.me) .bub,
+html[data-variant="grok"][data-layout="legacy"] .row.msg.latest:not(.me) .bub {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 2px 2px 0 !important;
+  color: var(--tx) !important;
+  font-size: 15.5px !important;
+  line-height: 1.55 !important;
+}
+html[data-variant="grok"] footer#foot,
+html[data-layout="braid"][data-variant="grok"] footer#foot {
+  background: transparent !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 8px 20px calc(16px + env(safe-area-inset-bottom)) !important;
+}
+html[data-variant="grok"] .composer,
+html[data-layout="braid"][data-variant="grok"] .composer,
+html[data-layout="braid"][data-variant="grok"] body.desktop footer#foot .composer,
+html[data-layout="braid"][data-variant="grok"] body.electron footer#foot .composer {
+  background: var(--panel2) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 28px !important;
+  padding: 6px 8px 6px 6px !important;
+  gap: 6px !important;
+  align-items: flex-end !important;
+  box-shadow: none !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+html[data-variant="grok"] body.desktop .composer,
+html[data-variant="grok"] body.electron .composer {
+  flex-wrap: nowrap !important;
+}
+html[data-variant="grok"] .btn-plus,
+html[data-layout="braid"][data-variant="grok"] .btn-plus {
+  order: 0;
+}
+html[data-variant="grok"] textarea#box,
+html[data-layout="braid"][data-variant="grok"] textarea#box {
+  order: 1;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-height: 44px !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 10px 8px !important;
+  font-size: 15px !important;
+}
+html[data-variant="grok"] .btn-voice-comp,
+html[data-variant="grok"] .btn-xr-comp,
+html[data-variant="grok"] .btn-msg-mode,
+html[data-variant="grok"] .btn-attach,
+html[data-variant="grok"] .cancel-turn,
+html[data-layout="braid"][data-variant="grok"] .btn-voice-comp,
+html[data-layout="braid"][data-variant="grok"] .btn-xr-comp,
+html[data-layout="braid"][data-variant="grok"] .btn-msg-mode,
+html[data-layout="braid"][data-variant="grok"] .cancel-turn {
+  order: 2;
+}
+html[data-variant="grok"] textarea#box:focus {
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html[data-variant="grok"] .btn-plus,
+html[data-variant="grok"] .btn-voice-comp,
+html[data-variant="grok"] .btn-xr-comp,
+html[data-variant="grok"] .btn-msg-mode,
+html[data-variant="grok"] .btn-attach,
+html[data-layout="braid"][data-variant="grok"] .btn-plus,
+html[data-layout="braid"][data-variant="grok"] .btn-voice-comp,
+html[data-layout="braid"][data-variant="grok"] .btn-xr-comp,
+html[data-layout="braid"][data-variant="grok"] .btn-msg-mode {
+  height: 36px !important;
+  min-height: 36px !important;
+  min-width: 36px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--mut) !important;
+  box-shadow: none !important;
+}
+html[data-variant="grok"] .btn-plus:hover,
+html[data-variant="grok"] .btn-voice-comp:hover,
+html[data-variant="grok"] .btn-xr-comp:hover,
+html[data-variant="grok"] .btn-msg-mode:hover {
+  background: var(--hover) !important;
+  color: var(--tx) !important;
+}
+html[data-variant="grok"][data-mode="dark"] button.send,
+html[data-layout="braid"][data-variant="grok"][data-mode="dark"] button.send {
+  order: 3;
+  flex: none !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #f2f2f2 !important;
+  color: #111 !important;
+  font-size: 0 !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+  transform: none !important;
+  letter-spacing: 0 !important;
+}
+html[data-variant="grok"][data-mode="dark"] button.send::after {
+  content: "↑";
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 36px;
+}
+html[data-variant="grok"][data-mode="light"] button.send,
+html[data-layout="braid"][data-variant="grok"][data-mode="light"] button.send {
+  order: 3;
+  flex: none !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: #111 !important;
+  color: #fff !important;
+  font-size: 0 !important;
+  box-shadow: none !important;
+}
+html[data-variant="grok"][data-mode="light"] button.send::after {
+  content: "↑";
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 36px;
+  color: #fff;
+}
+html[data-variant="grok"] button.send:hover:not(:disabled) {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  opacity: .92;
+}
+html[data-variant="grok"] .session-bar .lb-model,
+html[data-variant="grok"] .session-bar .lb-effort,
+html[data-variant="grok"] .ctx-meter {
+  border-color: transparent !important;
+  background: var(--panel2) !important;
+  color: var(--mut) !important;
+}
+html[data-variant="grok"] .session-bar .lb-model:hover,
+html[data-variant="grok"] .session-bar .lb-effort:hover {
+  color: var(--tx) !important;
+  background: var(--hover) !important;
+}
+html[data-variant="grok"][data-layout="braid"][data-mode="dark"] .rail-main-acts button.pri {
+  border: 0 !important;
+  background: var(--panel2) !important;
+  color: var(--tx) !important;
+  border-radius: 999px !important;
+}
+html[data-variant="grok"][data-layout="braid"][data-mode="dark"] .rail-main-acts button.pri:hover {
+  background: var(--active) !important;
+  color: var(--tx) !important;
+}
+html[data-variant="grok"] .row.msg.latest .bub {
+  animation: none !important;
+  box-shadow: none !important;
+}

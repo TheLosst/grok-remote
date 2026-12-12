@@ -59,6 +59,14 @@ def test_ultrawide_chat_and_agents():
     assert "max-width:min(100%,1040px)" not in CSS.replace(" ","")
     assert "max-width:min(100%,1120px)" not in CSS.replace(" ","")
 
+def test_grok_app_theme_default():
+    assert 'DEFAULT_VARIANT="grok"' in HTML
+    assert 'if(!variant||variant==="prayer")variant="grok";' in HTML
+    assert "grok_remote_skin_v" in HTML
+    assert "--bg:#1a1a1a" in (ROOT/"web"/"theme-tokens.css").read_text(encoding="utf-8")
+    assert "pill composer" in SKIN or "unbubbled replies" in SKIN
+    assert "button.send::after" in SKIN
+
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV
     assert "grok=find_grok_serve()" in SRV

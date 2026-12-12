@@ -127,7 +127,7 @@ def test_theme_is_bootstrapped_before_styles_load():
     head=html[:html.find('<link rel="stylesheet"')]
     assert 'root.setAttribute("data-variant",variant)' in head
     assert 'root.setAttribute("data-mode",mode)' in head
-    assert 'variant==="grok"?(mode==="light"?"#fafafa":"#111113")' in head
+    assert 'variant==="grok"?(mode==="light"?"#f7f7f7":"#1a1a1a")' in head
     assert head.find('href="/static/theme-tokens.css') < html.find('href="/static/braid-layout.css')
     tokens=(ROOT/"web"/"theme-tokens.css").read_text(encoding="utf-8")
     assert 'html[data-variant="win95"][data-mode="light"]{' in tokens
@@ -149,7 +149,7 @@ def test_archive_skin_supports_braid_and_legacy():
     html=(ROOT/"web"/"index.html").read_text(encoding="utf-8")
     skin=(ROOT/"web"/"grok-archive-skin.css").read_text(encoding="utf-8")
     cockpit=(ROOT/"web"/"cockpit-features.js").read_text(encoding="utf-8")
-    link='<link rel="stylesheet" href="/static/grok-archive-skin.css?v=21"/>'
+    link='<link rel="stylesheet" href="/static/grok-archive-skin.css?v=22"/>'
     assert link in html
     assert html.find("</style>") < html.find(link) < html.find("katex.min.css")
     assert 'html[data-layout="braid"][data-variant="grok"]' in skin
@@ -243,8 +243,8 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "#chatStage:not(.on){display:none!important" in html
     assert "#chatStage:not(.on){display:none!important" in braid
     assert 'src="/static/chat-runtime.js?v=2026-10-06-overlay"' in html
-    assert "braid-layout.css?v=1.8.31" in html
-    assert "grok-archive-skin.css?v=21" in html
+    assert "braid-layout.css?v=1.8.33" in html
+    assert "grok-archive-skin.css?v=22" in html
     assert "function stampMsgRow" in html
     assert "className=\"msg-at\"" in html
     assert "_x.ai/remote/loop_fire" in html
@@ -674,8 +674,9 @@ def test_amni_scient_default_and_connect_sheet():
     html=(ROOT/"web"/"index.html").read_text(encoding="utf-8")
     tokens=(ROOT/"web"/"theme-tokens.css").read_text(encoding="utf-8")
     head=html[:html.find('<link rel="stylesheet"')]
-    assert 'if(!variant||variant==="prayer")variant="scient";' in head
-    assert 'DEFAULT_VARIANT="scient"' in html and '{id:"scient",label:"Amni-Scient"' in html
+    assert 'if(!variant||variant==="prayer")variant="grok";' in head
+    assert 'DEFAULT_VARIANT="grok"' in html and '{id:"grok",label:"Grok"' in html
+    assert '{id:"scient",label:"Amni-Scient"' in html
     sd=tokens[tokens.find('html[data-variant="scient"][data-mode="dark"]{'):]
     assert "--bg:#08090B" in sd and "--acc:#C89B4E" in sd and "--on-acc:#120C03" in sd
     sl=tokens[tokens.find('html[data-variant="scient"][data-mode="light"]{'):]
