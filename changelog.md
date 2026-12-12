@@ -7,6 +7,7 @@
 - Composer sits in the chat column. Agents stretch down beside it into the space the full-width input used to occupy.
 - Grok composer focus stays on the pill. The field no longer draws a white ring when it grows, hover no longer nudges cards, and text selection is a quiet wash.
 - Empty Grok composer centers the plus and the action buttons on the placeholder line. They sit on the last line once the field grows. An image dropped before send shows a thumbnail and opens a preview on click.
+- The open chat stays under its folder label. Selecting it no longer pulls it into the ungrouped list. The selected row is a brighter fill with a light bar.
 - Hub prefers `~/.grok/bin/grok-native` when `grok --version` reports the unified agent-host build.
 
 ## 2026-10-06 v1.11.0 phones connect, Amni-Scient look, Linux first-class, companion brains

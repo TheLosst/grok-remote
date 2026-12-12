@@ -1749,3 +1749,26 @@ html[data-variant="grok"] .att-chip.is-media {
   background: var(--panel2) !important;
   border-color: var(--line) !important;
 }
+
+/* The open chat is a row you can pick out. The fill sits above the canvas, with a light bar. */
+html[data-variant="grok"][data-mode="dark"] .sess .item.current,
+html[data-layout="braid"][data-variant="grok"][data-mode="dark"] .sess .item.current,
+html[data-layout="legacy"][data-variant="grok"][data-mode="dark"] .sess .item.current {
+  background: #2c2c2c !important;
+  box-shadow: inset 2px 0 0 #f3f3f3 !important;
+}
+html[data-variant="grok"][data-mode="dark"] .sess .item.current .t,
+html[data-layout="braid"][data-variant="grok"][data-mode="dark"] .sess .item.current .t {
+  color: #fff !important;
+  font-weight: 650 !important;
+}
+html[data-variant="grok"][data-mode="light"] .sess .item.current,
+html[data-layout="braid"][data-variant="grok"][data-mode="light"] .sess .item.current,
+html[data-layout="legacy"][data-variant="grok"][data-mode="light"] .sess .item.current {
+  background: #e6e6e6 !important;
+  box-shadow: inset 2px 0 0 #111 !important;
+}
+html[data-variant="grok"] .sess-rest-lab {
+  color: var(--soft) !important;
+  letter-spacing: .12em !important;
+}

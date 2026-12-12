@@ -518,6 +518,7 @@ Controls: setup **UI / UX** chips + **Theme** sheet → same chips.
 - Archive: per-row button; IDs via `POST /api/session/archived` (`ids[]` or `{id, archived}`) + localStorage mirror
 - Scope: `localStorage.grok_remote_sess_scope`
 - **Promote on message (v16):** `promoteSessionAfterMessage` on send — unarchives (`setArchivedFlag(id,false)`), marks `resident`+live, leaves Archived → Active, re-renders list + `fetchSessions`
+- Selecting a chat does not move it out of its folder group. A collapsed other-folders list still shows the open chat's folder label. `.item.current` is the open row (`aria-current`).
 
 ## Voice + XR + Watch (v17 → v19)
 

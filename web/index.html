@@ -1265,7 +1265,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 #voiceHud.xr .vh-line{font-size:18px}
 }
 </style>
-<link rel="stylesheet" href="/static/grok-archive-skin.css?v=24"/>
+<link rel="stylesheet" href="/static/grok-archive-skin.css?v=25"/>
 <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v=2026-10-06-overlay"/>
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>
@@ -2441,7 +2441,9 @@ function classifySessions(scope,q,want){
     if(!sessInScope(s,scope))return;
     if(q&&!sessSearchBlob(s).includes(q))return;
     const org=(s._fromArchive||isDemoMode())?"Chats":sessionOrigin(s);
-    if(org==="Chats"||(want&&String(s.sessionId)===String(want)))primary.push(s);
+    /* `want` does not move a chat between buckets. The open chat stays
+       under its folder label. */
+    if(org==="Chats")primary.push(s);
     else others.push(s);
   });
   return {primary,others};
@@ -6859,6 +6861,8 @@ function paintSessionCurrent(){
     const id=String(el.dataset.sid||"");
     const on=sessionIdsMatch(id,want);
     el.classList.toggle("current",on);
+    if(on)el.setAttribute("aria-current","true");
+    else el.removeAttribute("aria-current");
   });
   try{
     const cur=sessList.querySelector(".item.current");
@@ -6966,6 +6970,14 @@ function renderSessions(){
     return sessionStamp(b)-sessionStamp(a);
   });
   const othersInline=!!q||sessScope==="all"||sessOthersOpen;
+  const wantOrigin=(()=>{
+    if(!want||othersInline)return "";
+    const hit=others.find(s=>sessionIdsMatch(s.sessionId,want));
+    return hit?sessionOrigin(hit):"";
+  })();
+  const pinned=wantOrigin?others.filter(s=>sessionOrigin(s)===wantOrigin):[];
+  const shownOthers=othersInline?others:pinned;
+  const foldedCount=othersInline?0:Math.max(0,others.length-pinned.length);
   const PREVIEW=sessScope==="archived"?50:3;
   const braid=isBraidLayout();
   const useCollapse=braid&&!q&&items.length>PREVIEW&&!isWideLayout();
@@ -6981,14 +6993,13 @@ function renderSessions(){
     rest=items.filter(s=>!headIds.has(String(s.sessionId||"")));
   }
   const shownMain=useCollapse&&rest.length&&!sessListExpanded?head:(useCollapse?head.concat(rest):items);
-  const shownOthers=othersInline?others:[];
   const shown=shownMain.concat(shownOthers);
   /* Identity is the visible id order. Titles, badges, and relative times patch the existing
      nodes so hover and scroll stay put. A live turn used to wipe the rail ~2.5x a second. */
-  const structSig=JSON.stringify([sessScope,q,String(want||""),sessListExpanded,othersInline,others.length,shown.map(s=>String(s.sessionId||"")),shownOthers.map(s=>sessionOrigin(s))]);
+  const structSig=JSON.stringify([sessScope,q,sessListExpanded,othersInline,foldedCount,shown.map(s=>String(s.sessionId||"")),shownOthers.map(s=>sessionOrigin(s))]);
   const paintSig=JSON.stringify(shown.map(s=>{
     const st=sessRowState(s,want);
-    return [st.id,st.titleShow,st.resident,st.arch,st.working,st.cwd,st.ago];
+    return [st.id,st.cur,st.titleShow,st.resident,st.arch,st.working,st.cwd,st.ago];
   }));
   const existing=[...sessList.querySelectorAll(".item")];
   const sameOrder=existing.length===shown.length&&existing.every((el,i)=>String(el.dataset.sid||"")===String(shown[i].sessionId||""));
@@ -6997,6 +7008,7 @@ function renderSessions(){
       shown.forEach((s,i)=>applySessRow(existing[i],s,want));
       sessListPaintSig=paintSig;
     }
+    paintSessionCurrent();
     syncSessFilterChrome();
     return;
   }
@@ -7065,8 +7077,8 @@ function renderSessions(){
     less.onclick=()=>{sessListExpanded=false;renderSessions()};
     sessList.appendChild(less);
   }
-  if(others.length){
-    if(othersInline){
+  if(shownOthers.length||foldedCount){
+    if(shownOthers.length){
       const wrap=document.createElement("div");wrap.className="sess-rest sess-others";
       let g="";
       shownOthers.forEach(s=>{
@@ -7075,19 +7087,19 @@ function renderSessions(){
         paintSessRow(s,wrap);
       });
       sessList.appendChild(wrap);
-      if(!q&&sessScope!=="all"){
-        const less=document.createElement("button");
-        less.type="button";less.className="sess-more";
-        less.setAttribute("aria-expanded","true");
-        less.textContent="▴ Hide other folders & apps";
-        less.onclick=()=>{sessOthersOpen=false;renderSessions()};
-        sessList.appendChild(less);
-      }
-    }else{
+    }
+    if(othersInline&&!q&&sessScope!=="all"){
+      const less=document.createElement("button");
+      less.type="button";less.className="sess-more";
+      less.setAttribute("aria-expanded","true");
+      less.textContent="▴ Hide other folders & apps";
+      less.onclick=()=>{sessOthersOpen=false;renderSessions()};
+      sessList.appendChild(less);
+    }else if(foldedCount){
       const more=document.createElement("button");
       more.type="button";more.className="sess-more sess-others-more";
       more.setAttribute("aria-expanded","false");
-      more.textContent="▸ "+others.length+" in other folders & apps";
+      more.textContent="▸ "+foldedCount+" in other folders & apps";
       more.onclick=()=>{sessOthersOpen=true;renderSessions()};
       sessList.appendChild(more);
     }

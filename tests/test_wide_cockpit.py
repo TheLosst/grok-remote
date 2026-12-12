@@ -90,6 +90,15 @@ def test_grok_app_theme_default():
     assert "createObjectURL" in fn
     assert "function paintAttachBar" in fn
 
+def test_open_chat_keeps_its_folder():
+    fn=HTML[HTML.find("function classifySessions"):HTML.find("function paintSessScopeChips")]
+    assert 'if(org==="Chats")primary.push(s)' in fn
+    assert "String(s.sessionId)===String(want)" not in fn
+    assert "wantOrigin" in HTML
+    assert "foldedCount" in HTML
+    assert 'aria-current","true"' in HTML
+    assert "inset 2px 0 0 #f3f3f3" in SKIN
+
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV
     assert "grok=find_grok_serve()" in SRV
