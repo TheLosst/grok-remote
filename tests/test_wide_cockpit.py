@@ -102,9 +102,19 @@ def test_open_chat_keeps_its_folder():
 def test_compact_updates_context_and_current_model():
     assert "auto_compact_completed" in HTML
     assert "noteCompact" in HTML
-    assert "compacting…" in HTML
+    assert "beginCompactStatus" in HTML
+    assert "finishCompactFlight" in HTML
+    assert "compact-status" in HTML
+    assert 'chip("compacting…")' not in HTML
     assert "Math.max(S.ctx.used" not in COCK
     assert "function noteCompact" in COCK
+    assert "function beginCompactStatus" in COCK
+    assert "function settleCompactStatus" in COCK
+    assert "Compacting context" in COCK
+    assert "Compacted · " in COCK
+    note=COCK[COCK.find("function noteCompact"):COCK.find("function paintBudget")]
+    assert "settleCompactStatus" in note
+    assert "chip(" not in note
     assert "currentModelId" in COCK
     assert "contextSource" in COCK
     assert "Also used:" in COCK

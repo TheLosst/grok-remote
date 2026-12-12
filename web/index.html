@@ -542,6 +542,11 @@ body.bordered .bub,body.bordered .tool,body.bordered .sess .item,body.bordered .
 .chip .chipn{margin-left:6px;font-family:var(--font-mono);font-size:.85em;font-weight:600;opacity:.75;
  border:1px solid color-mix(in srgb,var(--acc) 22%,var(--line));border-radius:999px;padding:1px 6px;background:var(--panel)}
 .chip span{border:1px solid color-mix(in srgb,var(--acc) 25%,var(--line));border-radius:999px;padding:3px 10px;background:var(--panel);box-shadow:0 0 12px -8px var(--acc-glow);font-family:var(--font-mono);letter-spacing:.3px}
+.chip.compact-status{text-align:left}
+.chip.compact-status span{display:inline-flex;align-items:center;gap:8px}
+.chip.compact-status .cdot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;animation:compact-pulse 1.1s ease-in-out infinite}
+.chip.compact-status[data-state="done"] span{opacity:.92}
+@keyframes compact-pulse{0%,100%{opacity:1}50%{opacity:.28}}
 .chip.act-chip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .chip.act-chip.bad span{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));color:var(--tx)}
 .chip.act-chip button{border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:999px;padding:3px 11px;font:600 .95em/1.3 var(--font-mono);cursor:pointer}
@@ -553,7 +558,7 @@ body.bordered .bub,body.bordered .tool,body.bordered .sess .item,body.bordered .
 .recap{border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel));border-radius:12px;padding:10px;margin:8px 0;font-size:.9em;color:var(--ok);white-space:pre-wrap;box-shadow:0 0 16px -10px color-mix(in srgb,var(--ok) 40%,transparent)}
 body.clean .pulse-frame{animation:none;border-color:transparent;box-shadow:none}
 @media (prefers-reduced-motion:reduce){
-  .orbit-sat-g,.pulse-frame,.orbit-status .orbit-dot{animation:none!important}
+  .orbit-sat-g,.pulse-frame,.orbit-status .orbit-dot,.chip.compact-status .cdot{animation:none!important}
   .orbit-wrap.on .orbit-sat-g{transform:rotate(40deg)}
 }
 footer{border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px);padding:clamp(8px,1vw,14px) clamp(10px,1.5vw,20px) calc(clamp(8px,1vw,14px) + env(safe-area-inset-bottom));position:relative;flex:none}
@@ -1273,7 +1278,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 <script src="/static/chat-runtime.js?v=2026-10-06-overlay"></script>
 <script src="/static/work-dock.js?v=2026-10-06-overlay" defer></script>
 <script src="/static/voice-mode.js?v=2026-10-06-overlay" defer></script>
-<script src="/static/cockpit-features.js?v=2026-12-12-ctx" defer></script>
+<script src="/static/cockpit-features.js?v=2026-12-12-compact" defer></script>
 <script src="/static/ide.js?v=2026-10-06-overlay" defer></script>
 </head>
 <body>
@@ -4164,6 +4169,7 @@ async function cancelTurn(forSid,opts){
     if(waitMs>0)await Promise.race([sleep(waitMs),waitP]);
     else setTimeout(done,4000);
     done();
+    if(window.grokCockpit&&window.grokCockpit.finishCompactFlight)window.grokCockpit.finishCompactFlight("cancel");
     chip("cancel · "+target.slice(0,8)+(nDrop?" · dropped "+nDrop:""));
     return true;
   }catch(e){chip("cancel failed: "+e);return false}
@@ -5950,6 +5956,7 @@ function handleUpdate(u,sessionId,meta){
   }
   else if(t==="turn_completed"||t==="task_completed"){
     userWireBuf="";
+    if(!replaying&&!historyPainting&&window.grokCockpit&&window.grokCockpit.finishCompactFlight)window.grokCockpit.finishCompactFlight();
     const waitingNewer=!!(handleMsg._waitPrompt&&pending.has(handleMsg._waitPrompt));
     if(!waitingNewer)try{closeOpen()}catch(e){}
     if(!replaying&&!historyPainting){
@@ -8636,7 +8643,7 @@ async function sendPrompt(forcedMode){
         }
       }catch(e){chip("slash: "+e);return}
     }
-    if(/^\/compact\b/i.test(tRaw))chip("compacting…");
+    if(/^\/compact\b/i.test(tRaw)&&window.grokCockpit&&window.grokCockpit.beginCompactStatus)window.grokCockpit.beginCompactStatus();
     const mode=(forcedMode&&["interject","queue","fyi"].includes(forcedMode))?forcedMode:msgMode;
     box.value="";box.style.height="auto";
     if(sendSid){composerDrafts[sendSid]="";delete pendingFilesBy[sendSid];schedulePersistDrafts()}

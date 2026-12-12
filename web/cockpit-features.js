@@ -47,6 +47,74 @@ function noteUsage(text){
  if(S.budget.maxTurns&&S.budget.turns>=S.budget.maxTurns)chip("budget - turn limit reached ("+S.budget.turns+")");
  if(S.budget.maxEstTokens&&S.budget.estTokens>=S.budget.maxEstTokens)chip("budget - est tokens ~"+S.budget.estTokens);
 }
+let compactFlight=null;
+function compactFeed(){return document.getElementById("feed")}
+function stickFeed(el){
+ const feed=compactFeed();
+ if(!feed||!el)return;
+ const near=feed.scrollHeight-feed.scrollTop-feed.clientHeight<96;
+ if(!el.parentNode)feed.appendChild(el);
+ if(near){try{feed.scrollTop=feed.scrollHeight}catch(e){}}
+}
+function paintCompactStatus(el,state,text){
+ el.className="chip compact-status";
+ el.dataset.state=state;
+ el.setAttribute("role","status");
+ el.setAttribute("aria-live","polite");
+ const dot=state==="run"?"<i class=\"cdot\" aria-hidden=\"true\"></i>":"";
+ el.innerHTML="<span>"+dot+esc(text)+"</span>";
+}
+function compactText(before,after,kind){
+ const b=+before||0,a=+after||0;
+ if(kind==="cancel")return "Compact cancelled";
+ if(kind==="same"){
+  if(!(b>0))return "Compact finished";
+  return "Compact finished · context unchanged"+(a?" · "+fmtTok(a):"");
+ }
+ if(b>0&&a>0)return "Compacted · "+fmtTok(b)+" → "+fmtTok(a);
+ if(a>0)return "Compacted · "+fmtTok(a);
+ return "Compact finished";
+}
+function sameCompactSession(flight){
+ return !!(flight&&flight.sid===String(window.sid||""));
+}
+function beginCompactStatus(){
+ const sid=String(window.sid||"");
+ if(sameCompactSession(compactFlight)&&compactFlight.el&&compactFlight.el.isConnected&&compactFlight.el.dataset.state==="run"){
+  compactFlight.before=+S.ctx.used||compactFlight.before||0;
+  return;
+ }
+ const el=document.createElement("div");
+ compactFlight={el:el,sid:sid,before:+S.ctx.used||0,settled:false};
+ paintCompactStatus(el,"run","Compacting context…");
+ stickFeed(el);
+}
+function settleCompactStatus(before,after,kind){
+ const sid=String(window.sid||"");
+ const flight=sameCompactSession(compactFlight)?compactFlight:null;
+ const text=compactText(before||(flight&&flight.before)||0,after,kind);
+ if(flight&&flight.settled&&kind!=="done")return;
+ let el=flight&&flight.el&&flight.el.isConnected?flight.el:null;
+ if(!el){
+  if(kind!=="done"){if(flight)flight.settled=true;return}
+  el=document.createElement("div");
+  compactFlight={el:el,sid:sid,before:+before||0,settled:true};
+ }else{
+  flight.settled=true;
+  if(+before>0)flight.before=+before;
+ }
+ paintCompactStatus(el,"done",text);
+ stickFeed(el);
+}
+function finishCompactFlight(why){
+ const flight=sameCompactSession(compactFlight)?compactFlight:null;
+ if(!flight||flight.settled)return;
+ if(why==="cancel"){settleCompactStatus(flight.before,S.ctx.used||0,"cancel");return}
+ const used=+S.ctx.used||0;
+ const before=+flight.before||0;
+ const dropped=before>0&&used>0&&used<=before*0.85&&(before-used)>=2000;
+ settleCompactStatus(before,used,dropped?"done":"same");
+}
 function noteContextFromMeta(meta){
  if(!meta||typeof meta!=="object")return;
  const used=meta.totalTokens||meta.contextTokensUsed||meta.context_tokens_used||meta.tokensUsed;
@@ -57,6 +125,12 @@ function noteContextFromMeta(meta){
   S.ctx.streamAt=Date.now();
   S.ctx.updatedAt=S.ctx.streamAt;
   if(S.ctx.window)S.ctx.usage=Math.round(100*S.ctx.used/S.ctx.window);
+  const flight=sameCompactSession(compactFlight)&&!compactFlight.settled?compactFlight:null;
+  const before=flight?+flight.before||0:0;
+  const now=+used;
+  if(flight&&flight.el&&flight.el.dataset.state==="run"&&before>0&&now<=before*0.85&&(before-now)>=2000){
+   settleCompactStatus(before,now,"done");
+  }
  }
  if(win!=null&&+win>0)S.ctx.window=+win;
  if(meta.modelId)S.ctx.model=String(meta.modelId);
@@ -73,7 +147,7 @@ function noteCompact(u){
  S.ctx.updatedAt=S.ctx.streamAt;
  if(S.ctx.window)S.ctx.usage=Math.round(100*after/S.ctx.window);
  paintCtxMeter();paintBudget();
- chip("context "+fmtTok(before)+" → "+fmtTok(after));
+ settleCompactStatus(before,after,"done");
 }
 function paintBudget(){
  const used=S.ctx.used||0;
@@ -120,6 +194,11 @@ async function refreshSessionContext(){
   else if(!S.ctx.model&&j.primaryModelId)S.ctx.model=String(j.primaryModelId);
   S.ctx.alsoUsed=Array.isArray(j.modelsUsed)?j.modelsUsed.map(String).filter(m=>m&&m!==S.ctx.model):[];
   if(j.turnCount!=null)S.budget.turns=+j.turnCount||S.budget.turns;
+  const flight=sameCompactSession(compactFlight)&&!compactFlight.settled?compactFlight:null;
+  const started=flight?+flight.before||0:0;
+  if(!staleSnap&&flight&&flight.el&&flight.el.dataset.state==="run"&&incoming!=null&&started>0&&incoming<=started*0.85&&(started-incoming)>=2000){
+   settleCompactStatus(started,incoming,"done");
+  }
   paintCtxMeter();paintBudget();
  }catch(e){}
 }
@@ -784,7 +863,7 @@ function injectChrome(){
 }
 
 window.grokCockpit={
- S,renderDiffBlock,pushTerm,trackBg,consumeAtFilesIntoBlocks,noteUsage,noteContextFromMeta,noteCompact,pinSession,checkpointNow,
+ S,renderDiffBlock,pushTerm,trackBg,consumeAtFilesIntoBlocks,noteUsage,noteContextFromMeta,noteCompact,beginCompactStatus,finishCompactFlight,pinSession,checkpointNow,
  isAlwaysPerm(key){return !!S.alwaysPerm[key]},
  setAlwaysPerm(key,v){if(v)S.alwaysPerm[key]=1;else delete S.alwaysPerm[key];saveAlways()},
  openAtPicker,searchChat,exportChat,startVoice,stopTurn,refreshGit,showGitDiff,paintCtxMeter,refreshSessionContext,

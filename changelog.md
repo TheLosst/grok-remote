@@ -9,6 +9,7 @@
 - Empty Grok composer centers the plus and the action buttons on the placeholder line. They sit on the last line once the field grows. An image dropped before send shows a thumbnail and opens a preview on click.
 - The open chat stays under its folder label. Selecting it no longer pulls it into the ungrouped list. The selected row is a brighter fill with a light bar.
 - `/compact` is the real compact command. The context meter follows the live token count, so it drops when compaction finishes instead of sticking on the pre-compact `signals.json` snapshot. The context window names the model this chat is using now (`summary.json` `current_model_id`); `primaryModelId` stays the historical majority.
+- The in-chat compact line is one status. It reads "Compacting context…" with a pulse only while the shrink is in flight. The same line then becomes "Compacted · 179k → 21k". A turn end, a cancel, or a sharp drop in the live count settles it, so it cannot keep saying compacting after the meter has already fallen.
 - Hub prefers `~/.grok/bin/grok-native` when `grok --version` reports the unified agent-host build.
 
 ## 2026-10-06 v1.11.0 phones connect, Amni-Scient look, Linux first-class, companion brains
