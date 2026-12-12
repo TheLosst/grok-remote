@@ -486,7 +486,7 @@ body.busy-turn .msg-mode-row,body.msg-mode-force .msg-mode-row{display:none!impo
 .agent-rail-tab:hover{color:var(--tx);border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
 .agent-rail-n{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,var(--panel2));color:var(--tx);font:700 10px/1 var(--font-mono);writing-mode:horizontal-tb}
 .agent-rail-n[hidden]{display:none!important}
-.agent-rail-pan{display:none;flex:1;min-height:0;flex-direction:column;width:100%;background:var(--bg);border-left:1px solid var(--line)}
+.agent-rail-pan{position:relative;display:none;flex:1;min-height:0;flex-direction:column;width:100%;background:var(--bg);border-left:1px solid var(--line)}
 .agent-rail[data-open="1"]{display:flex;flex-direction:column;width:clamp(420px,30vw,760px);overflow:hidden}
 .agent-rail[data-open="1"] .agent-rail-tab{display:none}
 .agent-rail[data-open="1"] .agent-rail-pan{display:flex}
@@ -496,6 +496,10 @@ body.busy-turn .msg-mode-row,body.msg-mode-force .msg-mode-row{display:none!impo
 .agent-rail-act:hover{color:var(--tx);background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .agent-rail-hide{font-size:16px;line-height:1;padding:0 6px}
 .agent-rail-list{flex:1;min-height:0;overflow:auto;padding:8px}
+.agent-rail-latest{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:999px;padding:6px 12px;font:650 12px/1 var(--font);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.agent-rail-latest[hidden]{display:none!important}
+.agent-rail-latest:hover{border-color:var(--line2)}
+.agent-rail-list .tool.is-latest,.agent-rail-list .thought-row.is-latest{box-shadow:inset 2px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel))}
 .agent-rail-list .tool,.agent-rail-list .thought-row{width:100%;max-width:none;margin:0 0 8px}
 .agent-rail-list .thought-row{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:0;overflow:visible}
 .agent-rail-list .thought-row .nm{display:flex;align-items:center;gap:6px;padding:6px 8px;margin:0}
@@ -1270,12 +1274,12 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 #voiceHud.xr .vh-line{font-size:18px}
 }
 </style>
-<link rel="stylesheet" href="/static/grok-archive-skin.css?v=25"/>
+<link rel="stylesheet" href="/static/grok-archive-skin.css?v=26"/>
 <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v=2026-10-06-overlay"/>
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>
 <script src="/static/presets.js?v=2026-10-06-overlay"></script>
-<script src="/static/chat-runtime.js?v=2026-10-06-overlay"></script>
+<script src="/static/chat-runtime.js?v=2026-12-12-agents"></script>
 <script src="/static/work-dock.js?v=2026-10-06-overlay" defer></script>
 <script src="/static/voice-mode.js?v=2026-10-06-overlay" defer></script>
 <script src="/static/cockpit-features.js?v=2026-12-12-compact" defer></script>
@@ -1544,6 +1548,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
       <button type="button" class="agent-rail-act agent-rail-hide" id="btnAgentRailHide" title="Hide agent panel">×</button>
     </div>
     <div class="agent-rail-list" id="agentRailList"></div>
+    <button type="button" class="agent-rail-latest" id="btnAgentRailLatest" hidden>Latest</button>
   </div>
 </aside>
 </div>
@@ -5563,6 +5568,7 @@ function appendThought(text){
       curThoughtRow=last;
       curThought=last.querySelector(".bub");
       if(home&&last.parentNode===home&&last!==home.lastElementChild)home.appendChild(last);
+      syncAgentRail();
     }
   }
   if(!curThought){

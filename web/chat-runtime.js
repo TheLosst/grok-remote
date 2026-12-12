@@ -44,7 +44,9 @@ function createChatRuntime(opts){
     jobs:[],
     railClosed:false,
     homeTitle:"",
-    prepend:null
+    prepend:null,
+    railFollow:true,
+    railObserver:null
   };
   function room(sid){
     const id=str(sid||state.openSid);
@@ -69,6 +71,7 @@ function createChatRuntime(opts){
     state.openSid=id;
     state.gen=gen||state.gen+1;
     state.railClosed=false;
+    state.railFollow=true;
     const r=room(id);
     r.sid=id;
     r.gen=state.gen;
@@ -131,6 +134,64 @@ function createChatRuntime(opts){
   function doc(){return typeof document!=="undefined"?document:null}
   function listEl(){const d=doc();return d&&d.getElementById("agentRailList")}
   function railEl(){const d=doc();return d&&d.getElementById("agentRail")}
+  let ignoreRailScrollUntil=0;
+  function railNearBottom(list){
+    if(!list)return true;
+    return list.scrollHeight-list.scrollTop-list.clientHeight<64;
+  }
+  function paintRailJump(){
+    const btn=doc()&&doc().getElementById("btnAgentRailLatest");
+    if(!btn)return;
+    const list=listEl();
+    const overflow=!!(list&&list.clientHeight>8&&list.scrollHeight>list.clientHeight+24);
+    btn.hidden=!(overflow&&!railNearBottom(list));
+  }
+  function stickAgentRail(){
+    const list=listEl();
+    if(!list||state.railFollow===false)return;
+    if(list.clientHeight<8)return;
+    ignoreRailScrollUntil=Date.now()+100;
+    try{list.scrollTop=list.scrollHeight}catch(e){}
+    list._railTop=list.scrollTop;
+    paintRailJump();
+  }
+  function onRailScroll(){
+    const list=listEl();
+    if(!list||list.clientHeight<8)return;
+    const top=list.scrollTop;
+    const prev=list._railTop;
+    list._railTop=top;
+    if(Date.now()<ignoreRailScrollUntil){
+      if(typeof prev==="number"&&top<prev-8){
+        state.railFollow=false;
+        ignoreRailScrollUntil=0;
+      }
+      paintRailJump();
+      return;
+    }
+    state.railFollow=railNearBottom(list);
+    paintRailJump();
+  }
+  function observeAct(act){
+    const ro=state.railObserver;
+    if(!ro||!act||act._railObserved)return;
+    act._railObserved=true;
+    try{ro.observe(act)}catch(e){}
+  }
+  function watchRail(){
+    const list=listEl();
+    if(!list||list._railWatch)return;
+    list._railWatch=true;
+    list.addEventListener("scroll",onRailScroll,{passive:true});
+    if(typeof ResizeObserver==="undefined")return;
+    const ro=new ResizeObserver(()=>{
+      if(state.railFollow!==false)stickAgentRail();
+      else paintRailJump();
+    });
+    state.railObserver=ro;
+    try{ro.observe(list)}catch(e){}
+    observeAct(homeCard()&&homeCard().querySelector(".agent-home-act"));
+  }
   function wide(){
     try{return typeof window!=="undefined"&&window.matchMedia("(min-width:900px)").matches}catch(e){return false}
   }
@@ -181,6 +242,8 @@ function createChatRuntime(opts){
     };
     decorate(home);
     list.appendChild(home);
+    observeAct(home.querySelector(".agent-home-act"));
+    watchRail();
     return home;
   }
   function homeAct(){
@@ -201,6 +264,13 @@ function createChatRuntime(opts){
     if(!bits.length)return;
     const tt=home.querySelector(".tt");
     if(tt)tt.textContent=state.homeTitle||"This chat";
+    const last=bits[bits.length-1];
+    bits.forEach(el=>{
+      const on=el===last;
+      el.classList.toggle("is-latest",on);
+      if(on)el.setAttribute("aria-current","true");
+      else el.removeAttribute("aria-current");
+    });
     const st=home.querySelector(".st");
     if(st){
       const live=bits.some(el=>{
@@ -208,7 +278,6 @@ function createChatRuntime(opts){
         const s=el.querySelector(".st");
         return s&&/run|pend|progress|start/i.test(s.textContent||"");
       });
-      const last=bits[bits.length-1];
       const thinkLast=!!(last&&last.classList.contains("thought-row")&&!last.classList.contains("settled"));
       st.textContent=live?"working":(thinkLast?"thinking":"");
     }
@@ -233,9 +302,14 @@ function createChatRuntime(opts){
       if(tab)tab.setAttribute("aria-expanded","false");
       return;
     }
+    const wasHidden=rail.hidden;
     rail.hidden=false;
     if(maybeOpen&&!state.railClosed&&wide())rail.dataset.open="1";
     if(tab)tab.setAttribute("aria-expanded",rail.dataset.open==="1"?"true":"false");
+    watchRail();
+    if(state.railFollow===false){paintRailJump();return}
+    if(wasHidden)requestAnimationFrame(()=>stickAgentRail());
+    else stickAgentRail();
   }
   function setOpen(on){
     const rail=railEl();
@@ -244,6 +318,7 @@ function createChatRuntime(opts){
     state.railClosed=!on;
     const tab=doc()&&doc().getElementById("btnAgentRailTab");
     if(tab)tab.setAttribute("aria-expanded",on?"true":"false");
+    if(on)requestAnimationFrame(()=>stickAgentRail());
   }
   function place(el,opts){
     opts=opts||{};
@@ -261,8 +336,16 @@ function createChatRuntime(opts){
     if(nest){
       const act=homeAct();
       if(act){
-        if(opts.front)act.insertBefore(el,act.firstChild);
-        else if(el.parentNode!==act)act.appendChild(el);
+        if(opts.front){
+          const list=listEl();
+          const before=act.offsetHeight||0;
+          act.insertBefore(el,act.firstChild);
+          const grew=(act.offsetHeight||0)-before;
+          if(list&&grew>0){
+            ignoreRailScrollUntil=Date.now()+100;
+            try{list.scrollTop+=grew;list._railTop=list.scrollTop}catch(e){}
+          }
+        }else if(el.parentNode!==act)act.appendChild(el);
         sync(true);
         return el;
       }
@@ -285,6 +368,7 @@ function createChatRuntime(opts){
     const list=listEl();
     if(list)list.innerHTML="";
     state.railClosed=false;
+    state.railFollow=true;
     const rail=railEl();
     if(rail){rail.hidden=true;rail.dataset.open="0"}
     const nEl=doc()&&doc().getElementById("agentRailN");
@@ -337,6 +421,17 @@ function createChatRuntime(opts){
       wipe._wired=true;
     }
     if(pan&&!pan._wired){pan.addEventListener("click",e=>e.stopPropagation());pan._wired=true}
+    const latest=d.getElementById("btnAgentRailLatest");
+    if(latest&&!latest._wired){
+      latest.onclick=e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        state.railFollow=true;
+        stickAgentRail();
+      };
+      latest._wired=true;
+    }
+    watchRail();
     if(hooks)state.hooks=hooks;
   }
   return {

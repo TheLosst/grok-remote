@@ -149,7 +149,7 @@ def test_archive_skin_supports_braid_and_legacy():
     html=(ROOT/"web"/"index.html").read_text(encoding="utf-8")
     skin=(ROOT/"web"/"grok-archive-skin.css").read_text(encoding="utf-8")
     cockpit=(ROOT/"web"/"cockpit-features.js").read_text(encoding="utf-8")
-    link='<link rel="stylesheet" href="/static/grok-archive-skin.css?v=25"/>'
+    link='<link rel="stylesheet" href="/static/grok-archive-skin.css?v=26"/>'
     assert link in html
     assert html.find("</style>") < html.find(link) < html.find("katex.min.css")
     assert 'html[data-layout="braid"][data-variant="grok"]' in skin
@@ -242,9 +242,11 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "const linking=connecting||!!(ws&&(ws.readyState===0||ws.readyState===1))" in html
     assert "#chatStage:not(.on){display:none!important" in html
     assert "#chatStage:not(.on){display:none!important" in braid
-    assert 'src="/static/chat-runtime.js?v=2026-10-06-overlay"' in html
+    assert 'src="/static/chat-runtime.js?v=2026-12-12-agents"' in html
     assert "braid-layout.css?v=1.8.34" in html
-    assert "grok-archive-skin.css?v=25" in html
+    assert "grok-archive-skin.css?v=26" in html
+    assert 'id="btnAgentRailLatest"' in html
+    assert ".is-latest" in skin
     assert "function stampMsgRow" in html
     assert "className=\"msg-at\"" in html
     assert "_x.ai/remote/loop_fire" in html
@@ -343,6 +345,9 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "function ensureHome" in runtime
     assert "agent-home-act" in runtime
     assert "placeBatch" in runtime
+    assert "railFollow" in runtime
+    assert "function stickAgentRail" in runtime
+    assert 'classList.toggle("is-latest"' in runtime.replace(" ","")
     assert 'classList.contains("settled")' in runtime
     assert "function turnHasAgentReply" in html
     assert "underReply" in html

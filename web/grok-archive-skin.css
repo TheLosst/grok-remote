@@ -1772,3 +1772,26 @@ html[data-variant="grok"] .sess-rest-lab {
   color: var(--soft) !important;
   letter-spacing: .12em !important;
 }
+
+/* Latest agent row stays obvious after the list follows it. */
+html[data-variant="grok"] .agent-rail-list .tool.is-latest,
+html[data-variant="grok"] .agent-rail-list .thought-row.is-latest {
+  background: #323232 !important;
+  border-color: #4a4a4a !important;
+  box-shadow: inset 2px 0 0 #f3f3f3 !important;
+}
+html[data-variant="grok"] .agent-rail-list .tool.is-latest:hover,
+html[data-variant="grok"] .agent-rail-list .thought-row.is-latest:hover {
+  border-color: #5c5c5c !important;
+  box-shadow: inset 2px 0 0 #f3f3f3 !important;
+}
+html[data-variant="grok"][data-mode="light"] .agent-rail-list .tool.is-latest,
+html[data-variant="grok"][data-mode="light"] .agent-rail-list .thought-row.is-latest {
+  background: #e6e6e6 !important;
+  border-color: #cfcfcf !important;
+  box-shadow: inset 2px 0 0 #111 !important;
+}
+html[data-variant="grok"][data-mode="light"] .agent-rail-list .tool.is-latest:hover,
+html[data-variant="grok"][data-mode="light"] .agent-rail-list .thought-row.is-latest:hover {
+  box-shadow: inset 2px 0 0 #111 !important;
+}
