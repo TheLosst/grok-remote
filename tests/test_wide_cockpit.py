@@ -82,6 +82,13 @@ def test_grok_app_theme_default():
     assert "button.send::after" in SKIN
     assert "textarea#box:focus-visible" in SKIN
     assert "Composer chrome stays on the pill" in SKIN
+    assert "composer.tall" in SKIN
+    assert "align-items: center !important" in SKIN
+    fn=HTML[HTML.find("function ensurePreviewUrl"):HTML.find("function addFiles")]
+    assert "function openPendingPreview" in fn
+    assert "att-prev-pending" in fn
+    assert "createObjectURL" in fn
+    assert "function paintAttachBar" in fn
 
 def test_native_grok_serve():
     assert "def find_grok_serve():" in SRV

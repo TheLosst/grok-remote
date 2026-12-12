@@ -566,7 +566,7 @@ Safety: Go/XR designed for glanceable status; full tool dumps are not spoken.
 
 - Agent/user bubbles run through `renderMdBlock` + fenced `makeCollapsibleCode`
 - `highlightCode` → theme-token spans (`.tok-kw`, `.tok-str`, `.tok-num`, `.tok-cmt`, …)
-- Attachments: `pendingFiles` → ACP content blocks (`text` / `image` / `resource`)
+- Attachments: `pendingFiles` → ACP content blocks (`text` / `image` / `resource`). Before send, images and video show a local thumbnail (`att-prev-pending`) and open a preview on click. The object URL is revoked when the file leaves the pending set.
 - Composer: `#btnAttach` + `#filePick` + `#attachBar`
 
 ## Chrome UX

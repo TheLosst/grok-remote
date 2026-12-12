@@ -335,6 +335,18 @@ a.path-link:hover,.loc.path-link:hover,.file-chip.path-link:hover{color:var(--tx
 .att-chip b{color:var(--acc);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
 .att-chip button{border:none;background:transparent;color:var(--mut);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
 .att-chip button:hover{color:var(--bad)}
+.attach-bar:empty{display:none;padding:0}
+.att-chip.is-media{border-radius:16px;padding:4px 8px 4px 4px;gap:8px}
+.att-chip.is-media b{cursor:zoom-in}
+button.att-prev-pending{width:56px;height:56px;padding:0;border:0;border-radius:12px;overflow:hidden;background:#111;cursor:zoom-in;display:block;flex:none}
+button.att-prev-pending img,button.att-prev-pending video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pending-preview{display:none;position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:28px 20px 52px}
+.pending-preview[hidden]{display:none!important}
+.pending-preview.on{display:flex}
+.pending-preview-stage{display:flex;align-items:center;justify-content:center;max-width:min(1100px,92vw);max-height:min(84vh,900px)}
+.pending-preview-stage img,.pending-preview-stage video{max-width:min(1100px,92vw);max-height:min(80vh,860px);border-radius:14px;object-fit:contain;background:#111;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.pending-preview-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.pending-preview-name{position:absolute;left:16px;right:16px;bottom:16px;text-align:center;color:rgba(255,255,255,.82);font-size:12px;pointer-events:none}
 .btn-attach{flex:none;height:clamp(42px,5vh,52px);min-width:44px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:12px;font-weight:700;cursor:pointer;font-size:16px}
 .btn-attach:hover{border-color:var(--acc);color:var(--acc)}
 .composer-tools .btn-attach{height:auto;min-width:0;padding:5px 10px;font-size:11px;border-radius:8px}
@@ -1253,7 +1265,7 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 #voiceHud.xr .vh-line{font-size:18px}
 }
 </style>
-<link rel="stylesheet" href="/static/grok-archive-skin.css?v=23"/>
+<link rel="stylesheet" href="/static/grok-archive-skin.css?v=24"/>
 <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v=2026-10-06-overlay"/>
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>
@@ -2696,15 +2708,20 @@ function keepComposerInView(force,opts){
 function onComposerInputLayout(){
   if(!box)return;
   box.style.height="auto";
+  const contentH=box.scrollHeight;
   const vvH=window.visualViewport?window.visualViewport.height:window.innerHeight;
   const kb=document.body.classList.contains("kb-open")||composerFocused();
   const cap=kb
-    ?Math.min(box.scrollHeight,Math.max(56,Math.floor(vvH*0.18)))
-    :Math.min(box.scrollHeight,Math.min(160,Math.floor((window.innerHeight||600)*0.2)));
-  const next=Math.max(42,cap);
-  const prev=lastBoxH||box.offsetHeight||42;
+    ?Math.min(contentH,Math.max(56,Math.floor(vvH*0.18)))
+    :Math.min(contentH,Math.min(160,Math.floor((window.innerHeight||600)*0.2)));
+  const grok=document.documentElement.getAttribute("data-variant")==="grok";
+  const floor=grok?36:42;
+  const next=Math.max(floor,cap);
+  const prev=lastBoxH||box.offsetHeight||floor;
   box.style.height=next+"px";
   lastBoxH=next;
+  const comp=box.closest(".composer");
+  if(comp)comp.classList.toggle("tall",contentH>floor+12);
   if(Math.abs(next-prev)<2)return;
   if(composerLayoutRaf)cancelAnimationFrame(composerLayoutRaf);
   composerLayoutRaf=requestAnimationFrame(()=>{
@@ -8318,15 +8335,90 @@ function fileToText(file){
     r.readAsText(file);
   });
 }
+const pendingPreviewUrls=new Set();
+function ensurePreviewUrl(f){
+  if(!f||!(isImage(f)||isVideo(f)))return "";
+  if(!f._preview){
+    try{f._preview=URL.createObjectURL(f)}catch(e){f._preview=""}
+    if(f._preview)pendingPreviewUrls.add(f._preview);
+  }
+  return f._preview||"";
+}
+function sweepPendingPreviews(){
+  const live=new Set();
+  const mark=list=>{(list||[]).forEach(f=>{if(f&&f._preview)live.add(f._preview)})};
+  mark(pendingFiles);
+  try{Object.keys(pendingFilesBy||{}).forEach(k=>mark(pendingFilesBy[k]))}catch(e){}
+  pendingPreviewUrls.forEach(url=>{
+    if(live.has(url))return;
+    try{URL.revokeObjectURL(url)}catch(e){}
+    pendingPreviewUrls.delete(url);
+  });
+  const ov=document.getElementById("pendingPreview");
+  if(ov&&ov.classList.contains("on")&&ov.dataset.url&&!live.has(ov.dataset.url)){
+    try{Overlay.close(ov,"silent")}catch(e){ov.classList.remove("on")}
+  }
+}
+function openPendingPreview(f){
+  const url=ensurePreviewUrl(f);if(!url)return;
+  let ov=document.getElementById("pendingPreview");
+  if(!ov){
+    ov=document.createElement("div");
+    ov.id="pendingPreview";
+    ov.className="pending-preview";
+    ov.innerHTML="<button type='button' class='pending-preview-x' title='Close'>×</button><div class='pending-preview-stage'></div><div class='pending-preview-name'></div>";
+    document.body.appendChild(ov);
+    ov.querySelector(".pending-preview-x").onclick=ev=>{ev.preventDefault();ev.stopPropagation();Overlay.close(ov)};
+  }
+  const stage=ov.querySelector(".pending-preview-stage");
+  stage.innerHTML="";
+  if(isVideo(f)){
+    const v=document.createElement("video");v.className="att-prev";v.src=url;v.controls=true;v.autoplay=true;v.playsInline=true;
+    stage.appendChild(v);
+  }else{
+    const img=document.createElement("img");img.className="att-prev";img.src=url;img.alt=f.name||"image";
+    stage.appendChild(img);
+  }
+  const name=ov.querySelector(".pending-preview-name");
+  if(name)name.textContent=f.name||"";
+  ov.dataset.url=url;
+  Overlay.open(ov,{modal:true,focus:ov.querySelector(".pending-preview-x"),onClose(){
+    const v=stage.querySelector("video");
+    if(v){try{v.pause()}catch(e){}v.removeAttribute("src")}
+  }});
+}
 function paintAttachBar(){
   const bar=document.getElementById("attachBar");if(!bar)return;
+  sweepPendingPreviews();
   bar.innerHTML="";
   pendingFiles.forEach((f,idx)=>{
-    const chip=document.createElement("span");chip.className="att-chip";
-    const kind=isVideo(f)?"🎬":(isImage(f)?"🖼":(isTextish(f)?"📄":"📦"));
-    chip.innerHTML="<span>"+kind+"</span><b></b><button type='button' title='Remove'>×</button>";
-    chip.querySelector("b").textContent=f.name+(f.size?" · "+Math.round(f.size/1024)+"kb":"");
-    chip.querySelector("button").onclick=()=>{pendingFiles.splice(idx,1);paintAttachBar()};
+    const chip=document.createElement("span");
+    const media=isImage(f)||isVideo(f);
+    chip.className="att-chip"+(media?" is-media":"");
+    if(media){
+      const url=ensurePreviewUrl(f);
+      const thumb=document.createElement("button");
+      thumb.type="button";thumb.className="att-prev-pending";thumb.title="Preview";
+      const el=document.createElement(isVideo(f)?"video":"img");
+      el.src=url;
+      if(isVideo(f)){el.muted=true;el.playsInline=true;el.preload="metadata"}
+      else el.alt=f.name||"image";
+      thumb.appendChild(el);
+      thumb.onclick=ev=>{ev.preventDefault();ev.stopPropagation();openPendingPreview(f)};
+      chip.appendChild(thumb);
+    }else{
+      const kind=document.createElement("span");
+      kind.textContent=isTextish(f)?"📄":"📦";
+      chip.appendChild(kind);
+    }
+    const label=document.createElement("b");
+    label.textContent=f.name+(f.size?" · "+Math.round(f.size/1024)+"kb":"");
+    if(media)label.onclick=()=>openPendingPreview(f);
+    chip.appendChild(label);
+    const rm=document.createElement("button");
+    rm.type="button";rm.title="Remove";rm.textContent="×";
+    rm.onclick=ev=>{ev.preventDefault();ev.stopPropagation();pendingFiles.splice(idx,1);paintAttachBar()};
+    chip.appendChild(rm);
     bar.appendChild(chip);
   });
 }
@@ -8513,6 +8605,7 @@ async function sendPrompt(forcedMode){
     box.value="";box.style.height="auto";
     if(sendSid){composerDrafts[sendSid]="";delete pendingFilesBy[sendSid];schedulePersistDrafts()}
     pendingFiles=[];paintAttachBar();
+    try{onComposerInputLayout()}catch(e){}
     chip("queued · previous send still in flight");
     return;
   }
@@ -8523,6 +8616,7 @@ async function sendPrompt(forcedMode){
         if(await handleRemoteSlash(tRaw)){
           box.value="";box.style.height="auto";
           if(sendSid){composerDrafts[sendSid]="";schedulePersistDrafts()}
+          try{onComposerInputLayout()}catch(e){}
           return;
         }
       }catch(e){chip("slash: "+e);return}
@@ -8532,6 +8626,7 @@ async function sendPrompt(forcedMode){
     if(sendSid){composerDrafts[sendSid]="";delete pendingFilesBy[sendSid];schedulePersistDrafts()}
     const files=pendingFiles.slice();
     pendingFiles=[];paintAttachBar();
+    try{onComposerInputLayout()}catch(e){}
     try{await stashFiles(sendSid,files,tRaw)}catch(e){}
     closeOpen();
     const viewing=sessionIdsMatch(sid,sendSid);

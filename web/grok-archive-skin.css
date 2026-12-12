@@ -1471,7 +1471,7 @@ html[data-layout="braid"][data-variant="grok"] body.electron footer#foot .compos
   border-radius: 28px !important;
   padding: 6px 8px 6px 6px !important;
   gap: 6px !important;
-  align-items: flex-end !important;
+  align-items: center !important;
   box-shadow: none !important;
   max-width: none !important;
   margin: 0 !important;
@@ -1489,12 +1489,14 @@ html[data-layout="braid"][data-variant="grok"] textarea#box {
   order: 1;
   flex: 1 1 auto !important;
   width: auto !important;
-  min-height: 44px !important;
+  min-height: 36px !important;
+  height: auto;
   border: 0 !important;
   border-radius: 20px !important;
   background: transparent !important;
   box-shadow: none !important;
-  padding: 10px 8px !important;
+  padding: 7px 8px !important;
+  line-height: 22px !important;
   font-size: 15px !important;
 }
 html[data-variant="grok"] .btn-voice-comp,
@@ -1685,4 +1687,65 @@ html[data-variant="grok"] .agent-rail-list .agent-job:hover,
 html[data-variant="grok"] .collapsible:hover {
   border-color: var(--line2) !important;
   box-shadow: none !important;
+}
+
+/* One-line composer shares a center line. A grown field keeps actions on the last line. */
+html[data-variant="grok"] .composer.tall,
+html[data-layout="braid"][data-variant="grok"] .composer.tall,
+html[data-layout="braid"][data-variant="grok"] body.desktop footer#foot .composer.tall,
+html[data-layout="braid"][data-variant="grok"] body.electron footer#foot .composer.tall,
+html[data-layout="legacy"][data-variant="grok"] .composer.tall {
+  align-items: flex-end !important;
+}
+html[data-variant="grok"] .btn-plus,
+html[data-variant="grok"] .btn-voice-comp,
+html[data-variant="grok"] .btn-msg-mode,
+html[data-variant="grok"] button.send,
+html[data-layout="braid"][data-variant="grok"] .btn-plus,
+html[data-layout="braid"][data-variant="grok"] .btn-voice-comp,
+html[data-layout="braid"][data-variant="grok"] .btn-msg-mode,
+html[data-layout="braid"][data-variant="grok"] button.send {
+  display: inline-grid !important;
+  place-items: center !important;
+  align-self: center !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  line-height: 1 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html[data-variant="grok"] .composer.tall .btn-plus,
+html[data-variant="grok"] .composer.tall .btn-voice-comp,
+html[data-variant="grok"] .composer.tall .btn-msg-mode,
+html[data-variant="grok"] .composer.tall button.send,
+html[data-layout="braid"][data-variant="grok"] .composer.tall .btn-plus,
+html[data-layout="braid"][data-variant="grok"] .composer.tall .btn-voice-comp,
+html[data-layout="braid"][data-variant="grok"] .composer.tall .btn-msg-mode,
+html[data-layout="braid"][data-variant="grok"] .composer.tall button.send {
+  align-self: flex-end !important;
+}
+html[data-variant="grok"] .btn-plus,
+html[data-layout="braid"][data-variant="grok"] .btn-plus {
+  width: 36px !important;
+  font-size: 22px !important;
+  font-weight: 400 !important;
+}
+html[data-variant="grok"] .btn-voice-comp,
+html[data-variant="grok"] .btn-msg-mode,
+html[data-layout="braid"][data-variant="grok"] .btn-voice-comp,
+html[data-layout="braid"][data-variant="grok"] .btn-msg-mode {
+  font-size: 13px !important;
+  font-weight: 550 !important;
+}
+html[data-variant="grok"] button.send::after {
+  line-height: 1 !important;
+  font-size: 16px !important;
+}
+html[data-variant="grok"] .att-chip:hover {
+  transform: none !important;
+}
+html[data-variant="grok"] .att-chip.is-media {
+  border-radius: 16px !important;
+  background: var(--panel2) !important;
+  border-color: var(--line) !important;
 }
