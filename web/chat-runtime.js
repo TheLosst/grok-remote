@@ -8,6 +8,50 @@
 const TERM=/completed|failed|error|cancelled|canceled|timed.?out/i;
 const LIVE=/pending|in_progress|inprogress|running/i;
 function str(v){return String(v==null?"":v)}
+function esc(t){
+  return str(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function fmtTok(n){
+  n=+n||0;
+  if(n>=1e6)return (n/1e6).toFixed(2)+"M";
+  if(n>=1e3)return (n/1e3).toFixed(n>=10000?0:1)+"k";
+  return String(Math.round(n));
+}
+function blobKept(src,keep){
+  if(!src)return true;
+  if(keep&&typeof keep.has==="function"&&keep.has(src))return true;
+  try{
+    const raw=typeof localStorage!=="undefined"?localStorage.getItem("grok_remote_checkpoints"):"";
+    if(raw&&raw.indexOf(src)!==-1)return true;
+  }catch(e){}
+  return false;
+}
+function releaseFeedBlobs(root,keep){
+  if(!root||typeof root.querySelectorAll!=="function")return 0;
+  const nodes=[];
+  if(root.matches&&root.matches("img,video"))nodes.push(root);
+  root.querySelectorAll("img,video").forEach(n=>nodes.push(n));
+  const owner=typeof document!=="undefined"?document:null;
+  const bySrc=new Map();
+  nodes.forEach(el=>{
+    const src=el.getAttribute("src")||"";
+    if(src.indexOf("blob:")!==0)return;
+    if(!bySrc.has(src))bySrc.set(src,[]);
+    bySrc.get(src).push(el);
+  });
+  let freed=0;
+  bySrc.forEach((els,src)=>{
+    if(blobKept(src,keep))return;
+    if(owner&&typeof owner.querySelectorAll==="function"){
+      const live=[...owner.querySelectorAll("img,video")].some(n=>!els.includes(n)&&(n.getAttribute("src")||"")===src);
+      if(live)return;
+    }
+    els.forEach(el=>{try{el.removeAttribute("src")}catch(e){}});
+    try{URL.revokeObjectURL(src)}catch(e){}
+    freed++;
+  });
+  return freed;
+}
 function jobLive(j){
   if(!j)return false;
   if(/stalled|idle|cancelled|canceled/i.test(str(j.phase)))return false;
@@ -265,11 +309,14 @@ function createChatRuntime(opts){
     const tt=home.querySelector(".tt");
     if(tt)tt.textContent=state.homeTitle||"This chat";
     const last=bits[bits.length-1];
+    const active=doc()&&doc().activeElement;
+    const focusIn=!!(active&&act.contains(active));
     bits.forEach(el=>{
       const on=el===last;
       el.classList.toggle("is-latest",on);
       if(on)el.setAttribute("aria-current","true");
       else el.removeAttribute("aria-current");
+      if(!focusIn)el.tabIndex=on?0:-1;
     });
     const st=home.querySelector(".st");
     if(st){
@@ -320,10 +367,46 @@ function createChatRuntime(opts){
     if(tab)tab.setAttribute("aria-expanded",on?"true":"false");
     if(on)requestAnimationFrame(()=>stickAgentRail());
   }
+  function railRows(){
+    const act=homeCard()&&homeCard().querySelector(".agent-home-act");
+    if(!act)return [];
+    return [...act.children].filter(viewVisible);
+  }
+  function focusRailRow(el){
+    if(!el)return;
+    railRows().forEach(n=>{n.tabIndex=n===el?0:-1});
+    try{el.focus()}catch(e){}
+  }
+  function onRailKey(e){
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.target!==e.currentTarget)return;
+    const rows=railRows();
+    const i=rows.indexOf(e.currentTarget);
+    let n=null;
+    if(e.key==="ArrowDown")n=rows[i+1];
+    else if(e.key==="ArrowUp")n=rows[i-1];
+    else if(e.key==="Home")n=rows[0];
+    else if(e.key==="End")n=rows[rows.length-1];
+    else if(e.key==="Enter"||e.key===" "){
+      e.preventDefault();
+      e.currentTarget.classList.toggle("collapsed");
+      return;
+    }else return;
+    if(!n||n===e.currentTarget)return;
+    e.preventDefault();
+    focusRailRow(n);
+  }
+  function armRailRow(el){
+    if(!el||el._railKey)return;
+    el._railKey=true;
+    if(!el.hasAttribute("tabindex"))el.tabIndex=-1;
+    el.addEventListener("keydown",onRailKey);
+  }
   function place(el,opts){
     opts=opts||{};
     if(!el)return el;
     decorate(el);
+    if(el.classList.contains("tool")||el.classList.contains("thought-row"))armRailRow(el);
     el.classList.remove("dismissed");
     if(state.prepend){state.prepend.push(el);return el}
     const list=listEl();
@@ -365,10 +448,17 @@ function createChatRuntime(opts){
   function dismiss(el){
     if(!el)return;
     if(isHome(el)){clear();return}
+    const d=doc();
+    const active=d&&d.activeElement;
+    const had=!!(active&&(active===el||(el.contains&&el.contains(active))));
     el.classList.add("dismissed");
     const r=room();
     if(r.curThoughtRow===el){r.curThought=null;r.curThoughtRow=null}
     sync();
+    if(had){
+      const rows=railRows();
+      if(rows.length)focusRailRow(rows[rows.length-1]);
+    }
   }
   function clear(){
     const ro=state.railObserver;
@@ -448,8 +538,11 @@ function createChatRuntime(opts){
   };
 }
 const grokChat=createChatRuntime();
+root.esc=esc;
+root.fmtTok=fmtTok;
+root.releaseFeedBlobs=releaseFeedBlobs;
 if(typeof window!=="undefined")window.grokChat=grokChat;
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={createChatRuntime,grokChat,idsMatch};
+  module.exports={createChatRuntime,grokChat,idsMatch,esc,fmtTok,releaseFeedBlobs};
 }
 })(typeof window!=="undefined"?window:typeof globalThis!=="undefined"?globalThis:this);

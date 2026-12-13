@@ -242,7 +242,8 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "const linking=connecting||!!(ws&&(ws.readyState===0||ws.readyState===1))" in html
     assert "#chatStage:not(.on){display:none!important" in html
     assert "#chatStage:not(.on){display:none!important" in braid
-    assert 'src="/static/chat-runtime.js?v=2026-12-12-rail"' in html
+    assert 'src="/static/chat-runtime.js?v=2026-12-13-plan"' in html
+    assert 'src="/static/cockpit-features.js?v=2026-12-13-plan"' in html
     assert "braid-layout.css?v=1.8.34" in html
     assert "grok-archive-skin.css?v=26" in html
     assert 'id="btnAgentRailLatest"' in html
@@ -351,9 +352,24 @@ def test_agent_bar_and_session_rail_stay_put():
     assert "agent-rail-cleared" in runtime
     assert "ro.disconnect" in runtime
     assert "if(isHome(el)){clear();return}" in runtime
+    assert "function armRailRow" in runtime
+    assert "function releaseFeedBlobs" in runtime
+    assert "root.esc=esc" in runtime
+    assert "root.fmtTok=fmtTok" in runtime
     assert "agent-rail-cleared" in html
     assert '!curThoughtRow.isConnected' in html
     assert "if(el&&!el.isConnected){delete toolMap[id];el=null}" in html
+    quiet=html[html.find("function paintFootQuiet"):html.find("function closeStatusDebug")]
+    assert 'bits.push("offline")' in quiet
+    assert "ctx " not in quiet
+    assert "releaseFeedBlobs" in html[html.find("function trimFeedDom"):html.find("function scroll")] or "releaseFeedBlobs" in html[html.find("function trimFeedDom"):html.find("feed.addEventListener")]
+    assert "function activateSessRow" in html
+    assert 'el.tabIndex=el===keep?0:-1' in html
+    cockpit=(ROOT/"web"/"cockpit-features.js").read_text(encoding="utf-8")
+    assert "function bindSessionKeys" in cockpit
+    assert "function bindRoomDock" in cockpit
+    assert "window.fmtTok?window.fmtTok" in cockpit
+    assert 'var dock=document.getElementById("roomDock")' not in html
     assert 'classList.contains("settled")' in runtime
     assert "function turnHasAgentReply" in html
     assert "underReply" in html

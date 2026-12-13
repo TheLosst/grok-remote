@@ -12,6 +12,10 @@
 - The in-chat compact line is one status. It reads "Compacting context…" with a pulse only while the shrink is in flight. The same line then becomes "Compacted · 179k → 21k". A turn end, a cancel, or a sharp drop in the live count settles it, so it cannot keep saying compacting after the meter has already fallen.
 - The Agents list follows the newest row. That row keeps a light bar so it stays obvious. Scrolling up pauses the follow and shows a Latest button.
 - Clear on the Agents list removes the cards. The next thought or tool opens a fresh list. Dismissing one row no longer keeps later updates inside the hidden card.
+- The context count lives on the session bar only. The line under the composer speaks up for offline and hub down, and no longer repeats `ctx N%`.
+- A picture's `blob:` URL is released when that message leaves the chat, unless a saved checkpoint still points at it.
+- Arrow keys move through the chat list. Enter opens the focused chat. The same arrows move through Agents rows. Enter or Space folds the focused row.
+- `esc` and token formatting live in one place (`chat-runtime.js`). The agent-room script moved into `cockpit-features.js`.
 - Hub prefers `~/.grok/bin/grok-native` when `grok --version` reports the unified agent-host build.
 
 ## 2026-10-06 v1.11.0 phones connect, Amni-Scient look, Linux first-class, companion brains

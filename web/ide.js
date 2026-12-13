@@ -100,7 +100,7 @@ function paintTree(j){
   tree.appendChild(el);
  });
 }
-function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function escHtml(s){return window.esc?window.esc(s):String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function paintTabs(){
  const bar=$("ideTabs");if(!bar)return;
  bar.innerHTML="";

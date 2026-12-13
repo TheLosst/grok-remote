@@ -1279,11 +1279,11 @@ html.pwa-standalone #pwaBanner,body.desktop #pwaBanner,body.electron #pwaBanner{
 <script defer src="/static/vendor/katex/katex.min.js?v=2026-10-06-overlay"></script>
 <script src="/static/md.js?v=4-2026-10-06-overlay"></script>
 <script src="/static/presets.js?v=2026-10-06-overlay"></script>
-<script src="/static/chat-runtime.js?v=2026-12-12-rail"></script>
-<script src="/static/work-dock.js?v=2026-10-06-overlay" defer></script>
+<script src="/static/chat-runtime.js?v=2026-12-13-plan"></script>
+<script src="/static/work-dock.js?v=2026-12-13-plan" defer></script>
 <script src="/static/voice-mode.js?v=2026-10-06-overlay" defer></script>
-<script src="/static/cockpit-features.js?v=2026-12-12-compact" defer></script>
-<script src="/static/ide.js?v=2026-10-06-overlay" defer></script>
+<script src="/static/cockpit-features.js?v=2026-12-13-plan" defer></script>
+<script src="/static/ide.js?v=2026-12-13-plan" defer></script>
 </head>
 <body>
 <div id="app">
@@ -1969,7 +1969,6 @@ const VARIANTS=[
   {id:"dos",label:"DOS-like",sw:"#ffff55",swLight:"#0000aa",brand:"DOS-LIKE",legacy:true},
   {id:"amiga",label:"Amiga-like",sw:"#ff8800",swLight:"#ff8800",brand:"AMIGA-LIKE",legacy:true}
 ];
-function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 const DEAD_VARIANTS=new Set(["prayer"]),DEFAULT_VARIANT="grok";
 function migrateTheme(raw){
   if(!raw)return{variant:DEFAULT_VARIANT,mode:"dark"};
@@ -2860,10 +2859,16 @@ function trimFeedDom(){
   if(n<=FEED_DOM_CAP)return;
   const drop=n-FEED_DOM_CAP;
   let removed=0;
+  const dropFeedNode=el=>{
+    if(!el||!el.parentNode)return false;
+    try{if(window.releaseFeedBlobs)window.releaseFeedBlobs(el,pendingPreviewUrls)}catch(e){}
+    try{feed.removeChild(el);return true}catch(e){return false}
+  };
   for(let i=0;i<drop&&feed.firstChild;i++){
     const el=feed.firstChild;
-    if(el.id==="histMore"||el.id==="jumpBtn"){if(el.nextSibling){feed.removeChild(el.nextSibling);removed++;continue}else break}
-    try{feed.removeChild(el);removed++}catch(e){break}
+    if(el.id==="histMore"||el.id==="jumpBtn"){if(el.nextSibling){if(!dropFeedNode(el.nextSibling))break;removed++;continue}else break}
+    if(!dropFeedNode(el))break;
+    removed++;
   }
   if(removed){
     historyHasMore=true;
@@ -3567,13 +3572,9 @@ function paintFootQuiet(){
   const bits=[];
   if(!on)bits.push("offline");
   else if(hubUp===false)bits.push("hub down");
-  const ctx=document.getElementById("ctxMeter");
-  const m=(ctx&&ctx.textContent||"").match(/(\d+)\s*%/);
-  const pct=m?+m[1]:0;
-  if(pct>=55)bits.push("ctx "+pct+"%");
   el.textContent=bits.join(" · ");
   el.hidden=!bits.length;
-  el.dataset.q=(!on||hubUp===false||pct>=80)?"bad":(pct>=55?"warn":"ok");
+  el.dataset.q=bits.length?"bad":"ok";
 }
 window.paintFootQuiet=paintFootQuiet;
 function closeStatusDebug(){
@@ -6414,6 +6415,7 @@ async function softCatchup(){
   }finally{catchupBusy=false}
 }
 function clearSessionFeed(){
+  try{if(window.releaseFeedBlobs)window.releaseFeedBlobs(feed,pendingPreviewUrls)}catch(e){}
   feed.innerHTML="";
   clearAgentRail();
   resetBubbles();
@@ -6759,6 +6761,7 @@ const DEMO_SESSIONS=[
 function isDemoMode(){try{return new URLSearchParams(location.search).get("demo")==="1"||!!window.__demoMode}catch(e){return!!window.__demoMode}}
 function paintDemoChat(){
   if(!feed)return;
+  try{if(window.releaseFeedBlobs)window.releaseFeedBlobs(feed,pendingPreviewUrls)}catch(e){}
   feed.innerHTML="";
   clearAgentRail();
   const mk=(who,html)=>{const r=document.createElement("div");r.className="row "+who;const b=document.createElement("div");b.className="bub";b.innerHTML=html;r.appendChild(b);feed.appendChild(r)};
@@ -6878,16 +6881,21 @@ function sessionIdsMatch(a,b){
 function paintSessionCurrent(){
   if(!sessList)return;
   const want=railSessionId();
-  sessList.querySelectorAll(".item").forEach(el=>{
+  const items=[...sessList.querySelectorAll(".item")];
+  const active=document.activeElement;
+  const focused=active&&active.classList&&active.classList.contains("item")&&sessList.contains(active)?active:null;
+  items.forEach(el=>{
     const id=String(el.dataset.sid||"");
     const on=sessionIdsMatch(id,want);
     el.classList.toggle("current",on);
     if(on)el.setAttribute("aria-current","true");
     else el.removeAttribute("aria-current");
   });
+  const keep=focused||items.find(el=>el.classList.contains("current"))||items[0]||null;
+  items.forEach(el=>{el.tabIndex=el===keep?0:-1});
   try{
     const cur=sessList.querySelector(".item.current");
-    if(cur&&typeof cur.scrollIntoView==="function"){
+    if(!focused&&cur&&typeof cur.scrollIntoView==="function"){
       const r=sessList.getBoundingClientRect(),cr=cur.getBoundingClientRect();
       if(cr.top<r.top||cr.bottom>r.bottom)cur.scrollIntoView({block:"nearest",inline:"nearest"});
     }
@@ -6938,6 +6946,23 @@ function sessTitleHtml(st){
 function sessMetaHtml(st){
   return (st.path?'<span class="spoiler-path">'+esc(st.path)+"</span>":(st.arch?esc(st.id.slice(0,13)+"…"):""))+(st.ago?(st.path||st.arch?" · ":"")+esc(st.ago):"");
 }
+function activateSessRow(el){
+  if(!el)return;
+  const id=String(el.dataset.sid||"");
+  const s=(sessions||[]).find(x=>sessionIdsMatch(x.sessionId,id));
+  if(!s)return;
+  if(isDemoMode()){
+    setSelectedSession(id,{bindSid:true});
+    sidCwd=s.cwd||"";
+    renderSessions();
+    paintDemoChat();
+    page="chat";
+    updateChrome();
+    return;
+  }
+  openSession(s);
+}
+window.activateSessRow=activateSessRow;
 function applySessRow(el,s,want){
   if(!el||!s)return;
   const st=sessRowState(s,want);
@@ -7035,12 +7060,18 @@ function renderSessions(){
   }
   sessListSig=structSig;
   sessListPaintSig=paintSig;
+  const focusSid=(()=>{
+    const a=document.activeElement;
+    if(a&&a.classList&&a.classList.contains("item")&&sessList.contains(a))return String(a.dataset.sid||"");
+    return "";
+  })();
   sessList.innerHTML="";
   function paintSessRow(s,host){
     const id=String(s.sessionId||"");
     const st=sessRowState(s,want);
     const d=document.createElement("div");d.className=sessRowClass(st);
     d.dataset.sid=id;
+    d.tabIndex=-1;
     d.title=ux.privacy?"":(sessionTitle(s)+(s.cwd?" · "+String(s.cwd):""));
     const body=document.createElement("div");body.className="body";
     body.innerHTML='<div class="t spoiler">'+sessTitleHtml(st)+'</div><div class="m spoiler">'+sessMetaHtml(st)+"</div>";
@@ -7063,8 +7094,7 @@ function renderSessions(){
     d.onclick=e=>{
       if(e.target.closest&&e.target.closest(".acts"))return;
       if(selectionIn(d)||clickWasDrag(d,e,8))return;
-      if(isDemoMode()){setSelectedSession(id,{bindSid:true});sidCwd=s.cwd||"";renderSessions();paintDemoChat();page="chat";updateChrome();return}
-      openSession(s);
+      activateSessRow(d);
     };
     host.appendChild(d);
   }
@@ -7126,6 +7156,14 @@ function renderSessions(){
     }
   }
   paintSessionCurrent();
+  if(focusSid){
+    const items=[...sessList.querySelectorAll(".item")];
+    const again=items.find(el=>String(el.dataset.sid||"")===focusSid);
+    if(again){
+      items.forEach(el=>{el.tabIndex=el===again?0:-1});
+      try{again.focus()}catch(e){}
+    }
+  }
   syncSessFilterChrome();
 }
 
@@ -9795,72 +9833,5 @@ window.addEventListener("resize",()=>{
 #roomDock .room-hint code{font-family:var(--font-mono);font-size:9.5px;word-break:break-all}
 @media (max-width:640px){#roomDock{right:8px;left:8px;width:auto;bottom:8px;max-height:52vh}}
 </style>
-<script>
-(function(){
- var dock=document.getElementById("roomDock"),feed=document.getElementById("roomFeed"),
-     input=document.getElementById("roomInput"),send=document.getElementById("roomSend"),
-     count=document.getElementById("roomCount"),whoEl=document.getElementById("roomWho"),
-     btn=document.getElementById("btnRoom"),closeBtn=document.getElementById("roomClose");
- if(!dock||!btn)return;
- try{document.getElementById("roomHint").innerHTML="Agents on this PC post without a key:<br><code>curl -s "+location.host+"/api/room/say -H \"Content-Type: application/json\" -d '{\"who\":\"Name\",\"text\":\"hi\"}'</code><br>or <code>python room.py say --who Name \"hi\"</code>"}catch(e){}
- var last=0,timer=null,me="you";
- function url(p){try{return p+(location.search?location.search:"")}catch(e){return p}}
- function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]})}
- function paint(msgs){
-  if(!msgs.length&&!feed.childElementCount){feed.innerHTML='<div class="room-empty">Nothing yet. Agents on this PC can post without a key.</div>';return}
-  var empty=feed.querySelector(".room-empty");if(empty&&msgs.length)empty.remove();
-  msgs.forEach(function(m){
-   var d=document.createElement("div");
-   d.className="room-msg"+(String(m.who).toLowerCase()===me.toLowerCase()?" mine":"");
-   d.innerHTML='<span class="w">'+esc(m.who)+'</span><span class="t">'+esc(m.text)+'</span>';
-   feed.appendChild(d);
-   last=Math.max(last,+m.id||0);
-  });
-  while(feed.childElementCount>300)feed.removeChild(feed.firstElementChild);
-  feed.scrollTop=feed.scrollHeight;
- }
- function poll(){
-  fetch(url("/api/room/feed?since="+last+"&limit=200"),{headers:{Accept:"application/json"}})
-   .then(function(r){return r.json()})
-   .then(function(j){ if(j&&j.ok)paint(j.messages||[]) })
-   .catch(function(){})
-   .then(function(){ if(!dock.hidden)timer=setTimeout(poll,2000) });
- }
- function members(){
-  fetch(url("/api/room/members")).then(function(r){return r.json()}).then(function(j){
-   if(!j||!j.ok)return;
-   var n=(j.members||[]).length;
-   whoEl.textContent=n?(n+" active · "+(j.members||[]).slice(0,3).map(function(m){return m.who}).join(", ")):"no one yet";
-  }).catch(function(){});
- }
- function open_(){
-  dock.hidden=false;btn.classList.add("on");
-  try{localStorage.setItem("grok_room_open","1")}catch(e){}
-  clearTimeout(timer);poll();members();
-  setTimeout(function(){input.focus()},60);
- }
- function close_(){
-  dock.hidden=true;btn.classList.remove("on");clearTimeout(timer);
-  try{localStorage.setItem("grok_room_open","0")}catch(e){}
- }
- btn.addEventListener("click",function(e){e.preventDefault();dock.hidden?open_():close_()});
- closeBtn.addEventListener("click",close_);
- input.addEventListener("input",function(){count.textContent=String(240-input.value.length)});
- function post(){
-  var t=input.value.trim();if(!t)return;
-  send.disabled=true;
-  fetch(url("/api/room/say"),{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({who:me,text:t})})
-   .then(function(r){return r.json()})
-   .then(function(j){ if(j&&j.ok){input.value="";count.textContent="240";clearTimeout(timer);poll();members()} })
-   .catch(function(){})
-   .then(function(){send.disabled=false});
- }
- send.addEventListener("click",post);
- input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();post()}});
- try{ if(localStorage.getItem("grok_room_open")==="1")setTimeout(open_,900) }catch(e){}
- setInterval(function(){if(!dock.hidden)members()},15000);
-})();
-</script>
 </body>
 </html>

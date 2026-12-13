@@ -154,7 +154,8 @@
 **Updated:** 2026-08-23 · IDE split + queue Now
 ## Desktop grid vs IDE
 - Default Braid desktop `#app` is `side|main`. The composer lives inside `#chatStage` (`feed | agents` / `foot | agents`) so Agents stretch to the bottom. Opening `#idePanel` without an `ide` area created implicit tracks (composer on top, feed gone). `body.ide-open` now adds a second row `ide ide`. Tauri URL no longer includes `?ide=1`.
-- `#agentRailList` follows the newest `.agent-home-act` row (`railFollow`) and marks it `.is-latest`. A scroll upward pauses that follow; `#btnAgentRailLatest` jumps back. Prepended history keeps the current scroll offset. Clear drops the home card (`clear`) and emits `agent-rail-cleared` so the page cursors do not keep writing into the removed nodes.
+- `#agentRailList` follows the newest `.agent-home-act` row (`railFollow`) and marks it `.is-latest`. A scroll upward pauses that follow; `#btnAgentRailLatest` jumps back. Prepended history keeps the current scroll offset. Clear drops the home card (`clear`) and emits `agent-rail-cleared` so the page cursors do not keep writing into the removed nodes. Arrow keys move among the visible rows. Enter or Space folds the focused row.
+- `esc`, `fmtTok`, and `releaseFeedBlobs` live on `chat-runtime.js` and are shared by the page, cockpit, IDE, and work dock. `#fqCrit` reports link trouble only. The context count stays on `#ctxMeter`. Chat-list arrows and Enter are bound from `cockpit-features.js` (`bindSessionKeys`). The agent-room widget script lives there too (`bindRoomDock`).
 - Queue: `sendQueuedNow(i)` cancel+interject. Double Enter within 450ms is interject; empty box flushes queue head.
 
 ## Desktop shell (v40)

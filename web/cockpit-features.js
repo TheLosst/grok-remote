@@ -1,7 +1,7 @@
 (function(){
 const S={pinned:[],bgTasks:[],termLines:[],alwaysPerm:{},budget:{maxTurns:0,maxEstTokens:0,turns:0,estTokens:0},checkpoints:[],voice:null,reconnects:0,todos:[],git:null,ctx:{used:0,window:500000,usage:null,source:"idle",model:null,updatedAt:0}};
 function $(id){return document.getElementById(id)}
-function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function esc(t){return window.esc?window.esc(t):String(t==null?"":t)}
 function chip(t){if(typeof window.chip==="function")window.chip(t);else console.log(t)}
 function dlg(k,a,b,o){const D=window.grokDialog;return D?D[k](a,b,o):Promise.resolve(k==="prompt"?prompt(a,b||""):k==="confirm"?confirm(a):(alert(a),true))}
 function safeParse(raw,fallback){
@@ -165,12 +165,7 @@ function paintBudget(){
   if(sep)sep.hidden=!show;
  }
 }
-function fmtTok(n){
- n=+n||0;
- if(n>=1e6)return (n/1e6).toFixed(2)+"M";
- if(n>=1e3)return (n/1e3).toFixed(n>=10000?0:1)+"k";
- return String(Math.round(n));
-}
+function fmtTok(n){return window.fmtTok?window.fmtTok(n):String(Math.round(+n||0))}
 async function refreshSessionContext(){
  const sid=window.sid;if(!sid)return;
  const cwd=window.sidCwd||(document.getElementById("cwd")&&document.getElementById("cwd").value)||"";
@@ -438,7 +433,7 @@ function paintCheckpoints(){
  const d=document.createElement("div");d.className="bg-item";
  d.innerHTML="<b>"+esc(c.label)+"</b>";
  const b=document.createElement("button");b.type="button";b.textContent="Restore view";
- b.onclick=()=>{const feed=$("feed");if(feed){feed.innerHTML=c.html;chip("restored local view (not agent memory)")}};
+ b.onclick=()=>{const feed=$("feed");if(feed){if(window.releaseFeedBlobs)window.releaseFeedBlobs(feed);feed.innerHTML=c.html;chip("restored local view (not agent memory)")}};
  d.appendChild(b);el.appendChild(d);
  });
 }
@@ -450,7 +445,9 @@ function exportChat(kind){
  if(kind==="html"||!kind){
  const html="<!doctype html><meta charset=utf-8><title>"+esc(title)+"</title><style>body{font:14px system-ui;background:#111;color:#eee;padding:16px} .spoiler,.spoiler-path{filter:blur(6px)}</style><h1>"+esc(title)+"</h1>"+feed.innerHTML;
  const blob=new Blob([html],{type:"text/html"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="grok-remote-chat.html";a.click();
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="grok-remote-chat.html";a.click();
+ setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},1500);
  }
  if(kind==="png"){
  chip("PNG: use OS screenshot with Spoiler on (spoiler) - full DOM raster needs extra deps");
@@ -871,10 +868,112 @@ window.grokCockpit={
  voiceGo:()=>window.grokVoice&&window.grokVoice.setMode("go"),
  voiceXr:()=>window.grokVoice&&window.grokVoice.setMode("xr")
 };
+function sessRowFromKey(e){
+ const list=$("sessList");
+ if(!list||!e.target||!e.target.closest)return null;
+ const row=e.target.closest(".item");
+ if(!row||!list.contains(row))return null;
+ if(e.target.closest("button,a,input,textarea,select"))return null;
+ return row;
+}
+function moveSessRow(row,dir){
+ const list=$("sessList");
+ if(!list||!row)return;
+ const items=[...list.querySelectorAll(".item")];
+ const i=items.indexOf(row);
+ const n=dir==="home"?items[0]:dir==="end"?items[items.length-1]:items[i+dir];
+ if(!n||n===row)return;
+ items.forEach(el=>{el.tabIndex=el===n?0:-1});
+ try{n.focus()}catch(e){}
+}
+function bindSessionKeys(){
+ const list=$("sessList");
+ if(!list||list._sessKeys)return;
+ list._sessKeys=true;
+ list.addEventListener("keydown",e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  const row=sessRowFromKey(e);
+  if(!row)return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+   e.preventDefault();
+   moveSessRow(row,e.key==="ArrowDown"?1:-1);
+  }else if(e.key==="Home"||e.key==="End"){
+   e.preventDefault();
+   moveSessRow(row,e.key==="Home"?"home":"end");
+  }else if(e.key==="Enter"){
+   e.preventDefault();
+   if(typeof window.activateSessRow==="function")window.activateSessRow(row);
+  }
+ });
+}
+function bindRoomDock(){
+ const dock=$("roomDock"),feed=$("roomFeed"),input=$("roomInput"),send=$("roomSend");
+ const count=$("roomCount"),whoEl=$("roomWho"),btn=$("btnRoom"),closeBtn=$("roomClose");
+ if(!dock||!btn||dock._roomBound)return;
+ dock._roomBound=true;
+ try{if($("roomHint"))$("roomHint").innerHTML="Agents on this PC post without a key:<br><code>curl -s "+location.host+"/api/room/say -H \"Content-Type: application/json\" -d '{\"who\":\"Name\",\"text\":\"hi\"}'</code><br>or <code>python room.py say --who Name \"hi\"</code>"}catch(e){}
+ let last=0,timer=null,me="you";
+ const url=p=>{try{return p+(location.search?location.search:"")}catch(e){return p}};
+ function paint(msgs){
+  if(!msgs.length&&!feed.childElementCount){feed.innerHTML='<div class="room-empty">Nothing yet. Agents on this PC can post without a key.</div>';return}
+  const empty=feed.querySelector(".room-empty");if(empty&&msgs.length)empty.remove();
+  msgs.forEach(m=>{
+   const d=document.createElement("div");
+   d.className="room-msg"+(String(m.who).toLowerCase()===me.toLowerCase()?" mine":"");
+   d.innerHTML='<span class="w">'+esc(m.who)+'</span><span class="t">'+esc(m.text)+'</span>';
+   feed.appendChild(d);
+   last=Math.max(last,+m.id||0);
+  });
+  while(feed.childElementCount>300)feed.removeChild(feed.firstElementChild);
+  feed.scrollTop=feed.scrollHeight;
+ }
+ function poll(){
+  fetch(url("/api/room/feed?since="+last+"&limit=200"),{headers:{Accept:"application/json"}})
+   .then(r=>r.json())
+   .then(j=>{if(j&&j.ok)paint(j.messages||[])})
+   .catch(()=>{})
+   .then(()=>{if(!dock.hidden)timer=setTimeout(poll,2000)});
+ }
+ function members(){
+  fetch(url("/api/room/members")).then(r=>r.json()).then(j=>{
+   if(!j||!j.ok||!whoEl)return;
+   const n=(j.members||[]).length;
+   whoEl.textContent=n?(n+" active · "+(j.members||[]).slice(0,3).map(m=>m.who).join(", ")):"no one yet";
+  }).catch(()=>{});
+ }
+ function open_(){
+  dock.hidden=false;btn.classList.add("on");
+  try{localStorage.setItem("grok_room_open","1")}catch(e){}
+  clearTimeout(timer);poll();members();
+  setTimeout(()=>{if(input)input.focus()},60);
+ }
+ function close_(){
+  dock.hidden=true;btn.classList.remove("on");clearTimeout(timer);
+  try{localStorage.setItem("grok_room_open","0")}catch(e){}
+ }
+ btn.addEventListener("click",e=>{e.preventDefault();dock.hidden?open_():close_()});
+ if(closeBtn)closeBtn.addEventListener("click",close_);
+ if(input)input.addEventListener("input",()=>{if(count)count.textContent=String(240-input.value.length)});
+ function post(){
+  const t=input&&input.value.trim();if(!t)return;
+  send.disabled=true;
+  fetch(url("/api/room/say"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({who:me,text:t})})
+   .then(r=>r.json())
+   .then(j=>{if(j&&j.ok){input.value="";if(count)count.textContent="240";clearTimeout(timer);poll();members()}})
+   .catch(()=>{})
+   .then(()=>{send.disabled=false});
+ }
+ if(send)send.addEventListener("click",post);
+ if(input)input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();post()}});
+ try{if(localStorage.getItem("grok_room_open")==="1")setTimeout(open_,900)}catch(e){}
+ setInterval(()=>{if(!dock.hidden)members()},15000);
+}
 function boot(){
  loadState();
  injectChrome();
  setupReconnect();
+ bindSessionKeys();
+ bindRoomDock();
  paintBudget();
  paintCtxMeter();
 }
